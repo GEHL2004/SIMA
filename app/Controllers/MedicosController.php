@@ -32,6 +32,7 @@ class MedicosController
     private $baseModel;
     private $usuarios;
     const camposEsperados = [
+        'cedula',
         'nombres',
         'apellidos',
         'fecha_nacimiento',
@@ -83,7 +84,7 @@ class MedicosController
             PermisosHelper::mostrarErrorAcceso();
             return;
         }
-        
+
         $data = $this->medicos->index();
         foreach ($data as $i => $valor) {
             $data[$i]['nombres_apellidos'] = str_replace('_', ' ', $valor['nombres_apellidos']);
@@ -104,7 +105,7 @@ class MedicosController
             PermisosHelper::mostrarErrorAcceso();
             return;
         }
-        
+
         $grados = $this->grados->getAllGrados();
         $especialidades = $this->especialidades->getAllEspecialidades();
         $subespecialidades = $this->subespecialidades->getAllSubespecialidades();
@@ -146,7 +147,7 @@ class MedicosController
             PermisosHelper::mostrarErrorAcceso();
             return;
         }
-        
+
         $request = self::validarNullosPermitidos($request);
         if (!self::validarExistenciaCampos($request)) {
             AlertasController::error('Campos incompletos', 'Por favor complete todos los campos requeridos del formulario');
@@ -335,7 +336,7 @@ class MedicosController
             }
         }
         $this->cambios_estados->store($request['id_medico'], $request['estado']);
-        $this->medicos_reconocimientos->store($request['id_medico']); 
+        $this->medicos_reconocimientos->store($request['id_medico']);
         if ($resultMedicos['error'] == 0 && $resultMedicosDetalles['error'] == 0) {
             $nombreMedico = str_replace('_', ' ', $request['nombres'] . $request['apellidos']);
             $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' registro al médico ' . $nombreMedico . '.']);
@@ -369,38 +370,105 @@ class MedicosController
             header('Location:' . $_ENV['BASE_PATH'] . '/medicos-carga-masiva');
             die();
         }
-        $datos = LeerExcelController::leerArchivo($file['file']);
-        // echo "<pre>";
-        // print_r($datos);
-        // echo "</pre>";
-        // die();
-        if (($datos['bool'] ?? true) === false) {
-            if (count($datos) == 1) {
-                AlertasController::error('Formato inválido', 'El archivo excel no corresponde al formato requerido, por favor verifique el formato del archivo y vuelva a intentarlo.');
-                header('Location:' . $_ENV['BASE_PATH'] . '/medicos-carga-masiva');
-                die();
-            } else if (count($datos) >= 2 && array_key_exists('coincidencias', $datos)) {
-                AlertasController::error('Archivo incorrecto', 'El archivo excel esta incompleto o no falta información requerida, por favor verifique el archivo y vuelva a intentarlo.');
-                header('Location:' . $_ENV['BASE_PATH'] . '/medicos-carga-masiva');
-                die();
-            } else {
-                AlertasController::error('Error desconocido', 'Ocurrió un error desconocido al procesar el archivo, por favor verifique el archivo y vuelva a intentarlo.');
-                header('Location:' . $_ENV['BASE_PATH'] . '/medicos-carga-masiva');
-                die();
-            }
+        set_time_limit(1200);
+        $datos = LeerExcelController::procesarArchivo($file['file']);
+        if (!$datos['result']) {
+            AlertasController::error($datos['title'], $datos['message']);
+            header('Location:' . $_ENV['BASE_PATH'] . '/medicos-carga-masiva');
+            die();
         }
+        $datos = $datos['datos'];
         $contador_registros_incompletos = 0;
-        //Completar y procesar los campos de los medicos
+        //Procesar y Limpiar los campos de los medicos
         foreach ($datos as $i => $valor) {
-            $datos[$i]['id_municipio'] = $this->municipios->searchMunicipio($valor['nombre_municipio'])[0]['id_municipio'];
-            $datos[$i]['id_parroquia'] = $this->municipios->searchParroquias($valor['nombre_parroquia'])[0]['id_parroquia'];
-            $datos[$i]['id_grado_academico'] = $this->grados->searchGrados($valor['nombre_grado_academico'])[0]['id_grado_academico'];
-            $datos[$i]['telefono_inicio'] = explode('-', $valor['telefono'])[0];
-            $datos[$i]['telefono_restante'] = explode('-', $valor['telefono'])[1];
+            $datos[$i]['cedula'] = str_replace(' ', '', $valor['cedula']);
+            $datos[$i]['cedula'] = preg_replace('/[^0-9]/', '', $datos[$i]['cedula']);
+            $datos[$i]['cedula'] = (empty($datos[$i]['cedula']) || is_null($datos[$i]['cedula']) || (mb_strlen($datos[$i]['cedula']) == 0)) ? '1' : $datos[$i]['cedula'];
+            // if($datos[$i]['nombres_apellidos'] == 'SANDY GONZALEZ'){
+            //     var_dump($datos[$i]['cedula']);
+            //     die();
+            // }
+
+            $datos[$i]['id_grado_academico'] = array_key_exists('nombre_grado_academico', $valor) ? $this->grados->searchGrados($valor['nombre_grado_academico'])[0]['id_grado_academico'] : 1;
+            $datos[$i]['nombre_grado_academico'] = array_key_exists('nombre_grado_academico', $valor) ? $valor['nombre_grado_academico'] : $this->grados->searchGradosID($datos[$i]['id_grado_academico'])[0]['nombre_grado'];
+            $datos[$i]['impre'] = $valor['impre'] ?? $datos[$i]['cedula'];
+            $datos[$i]['id_municipio'] = array_key_exists('nombre_municipio', $valor) ? $this->municipios->searchMunicipio($valor['nombre_municipio'])[0]['id_municipio'] : 1;
+            $datos[$i]['id_parroquia'] = array_key_exists('nombre_parroquia', $valor) ? $this->municipios->searchParroquias($valor['nombre_parroquia'])[0]['id_parroquia'] : 1;
+            if (str_contains($valor['telefono'], '-')) {
+                $datos[$i]['telefono_inicio'] = explode('-', $valor['telefono'])[0];
+                $datos[$i]['telefono_restante'] = explode('-', $valor['telefono'])[1];
+            } else {
+                // if($datos[$i]['cedula'] == 82290989){
+                //     var_dump($datos[$i]['telefono']);
+                //     die();
+                // }
+                $numero_temporal = (is_null($valor['telefono']) || empty($valor['telefono'])) ? '1111111111' : $valor['telefono'];
+                $numero_temporal = mb_strlen($numero_temporal) >= 10 ? $numero_temporal : '1111111111';
+                $numero_temporal = preg_replace('/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s]/u', '', $numero_temporal);
+                $numero_temporal = str_replace(' ', '', $numero_temporal);
+                $numero_temporal = str_contains($numero_temporal, '0') ? $numero_temporal : '0' . $numero_temporal;
+                $datos[$i]['telefono'] = $numero_temporal;
+                $datos[$i]['telefono_inicio'] = substr($numero_temporal, 0, 4);
+                $datos[$i]['telefono_restante'] = substr($numero_temporal, 4, 7);
+                // if($datos[$i]['cedula'] == 82290989){
+                //     var_dump($datos[$i]);
+                //     die();
+                // }
+            }
+            $datos[$i]['lugar_de_trabajo'] = empty($valor['lugar_de_trabajo']) ? '-- No Posee --' : $valor['lugar_de_trabajo'];
+            if (!array_key_exists('nombres', $valor) && !array_key_exists('apellidos', $valor)) {
+                $nombres_apellidos_separados = self::separarNombreCompleto($valor['nombres_apellidos']);
+                $datos[$i]['nombres'] = mb_strtoupper(str_replace(' ', '_', $nombres_apellidos_separados['nombres']), 'UTF-8');
+                $datos[$i]['apellidos'] = mb_strtoupper(str_replace(' ', '_', $nombres_apellidos_separados['apellidos']), 'UTF-8');
+            } else {
+                $datos[$i]['nombres'] = mb_strtoupper(str_replace(' ', '_', $valor['nombres']), 'UTF-8');
+                $datos[$i]['apellidos'] = mb_strtoupper(str_replace(' ', '_', $valor['apellidos']), 'UTF-8');
+            }
+            $datos[$i]['tipo_sangre'] = empty($valor['tipo_sangre']) ? 'O-' : $valor['tipo_sangre'];
+            $datos[$i]['numero_colegio'] = (str_contains($valor['numero_colegio'], 'MIC')) ? '' : $valor['numero_colegio'];
+            $datos[$i]['numero_colegio'] = empty($datos[$i]['numero_colegio']) ? '1' : $valor['numero_colegio'];
+            $datos[$i]['matricula_ministerio'] = empty($datos[$i]['matricula_ministerio']) ? '1' : $valor['matricula_ministerio'];
+            $datos[$i]['direccion'] = empty($datos[$i]['direccion']) ? '-- No Posee --' : $valor['direccion'];
+            $datos[$i]['lugar_nacimiento'] = empty($datos[$i]['lugar_nacimiento']) ? '-- No Posee --' : $valor['lugar_nacimiento'];
+            $datos[$i]['nacionalidad'] = $valor['nacionalidad'] ?? 'Venezuela';
+            $datos[$i]['universidad_graduado'] = empty($datos[$i]['universidad_graduado']) ? '-- No Posee --' : $valor['universidad_graduado'];
+            $datos[$i]['estado'] = empty($datos[$i]['estado']) ? 'Activo' : $valor['estado'];
             $datos[$i]['nombre_foto'] = '';
-            $datos[$i]['nombres'] = mb_strtoupper(str_replace(' ', '_', $valor['nombres']), 'UTF-8');
-            $datos[$i]['apellidos'] = mb_strtoupper(str_replace(' ', '_', $valor['apellidos']), 'UTF-8');
-            switch ($valor['estado']) {
+
+            if (array_key_exists('especialidad', $valor)) {
+                $datos[$i]['especialidad'] = (!isset($valor['especialidad']) || empty($valor['especialidad']) || is_null($valor['especialidad'])) ? '-- No Posee --' : $valor['especialidad'];
+                $search_especialidad = $this->especialidades->searchEspecialidadText($datos[$i]['especialidad']);
+                $search_subespecialidad = $this->subespecialidades->searchSubespecialidadText($datos[$i]['especialidad']);
+                // if ($i == 10) {
+                //     echo "<pre>";
+                //     print_r($search_especialidad);
+                //     echo "</pre>";
+                //     die();
+                // }
+                if (!empty($search_especialidad) && empty($search_subespecialidad)) {
+                    $datos[$i]['especialidad'] = $search_especialidad[0]['nombre'];
+                    $datos[$i]['id_especialidad'] = $search_especialidad[0]['id_especialidad'];
+                    $datos[$i]['universidad_obtenido'] = '-- No Posee ---';
+                    $datos[$i]['fecha_obtencion'] = date('Y-m-d', strtotime('1900-01-01'));
+                    $datos[$i]['id_grado_academico'] = array_key_exists('nombre_grado_academico', $valor) ? $this->grados->searchGrados($valor['nombre_grado_academico'])[0]['id_grado_academico'] : 2;
+                    $datos[$i]['nombre_grado_academico'] = array_key_exists('nombre_grado_academico', $valor) ? $valor['nombre_grado_academico'] : $this->grados->searchGradosID($datos[$i]['id_grado_academico'])[0]['nombre_grado'];
+                } else if (empty($search_especialidad) && !empty($search_subespecialidad)) {
+                    $datos[$i]['especialidad'] = $search_subespecialidad[0]['nombre'];
+                    $datos[$i]['id_subespecialidad'] = $search_subespecialidad[0]['id_subespecialidad'];
+                    $datos[$i]['universidad_obtenido'] = '-- No Posee ---';
+                    $datos[$i]['fecha_obtencion'] = date('Y-m-d', strtotime('1900-01-01'));
+                    $datos[$i]['id_grado_academico'] = array_key_exists('nombre_grado_academico', $valor) ? $this->grados->searchGrados($valor['nombre_grado_academico'])[0]['id_grado_academico'] : 3;
+                    $datos[$i]['nombre_grado_academico'] = array_key_exists('nombre_grado_academico', $valor) ? $valor['nombre_grado_academico'] : $this->grados->searchGradosID($datos[$i]['id_grado_academico'])[0]['nombre_grado'];
+                } else {
+                    $datos[$i]['id_grado_academico'] = array_key_exists('nombre_grado_academico', $valor) ? $this->grados->searchGrados($valor['nombre_grado_academico'])[0]['id_grado_academico'] : 1;
+                    $datos[$i]['nombre_grado_academico'] = array_key_exists('nombre_grado_academico', $valor) ? $valor['nombre_grado_academico'] : $this->grados->searchGradosID($datos[$i]['id_grado_academico'])[0]['nombre_grado'];
+                    $datos[$i]['especialidad'] = '-- No Posee --';
+                }
+            } else {
+                $datos[$i]['especialidad'] = '-- No Posee --';
+            }
+
+            switch ($datos[$i]['estado']) {
                 case 'Activo':
                     $datos[$i]['estado'] = 1;
                     break;
@@ -419,7 +487,7 @@ class MedicosController
                 default:
                     $datos[$i]['estado'] = 1;
             }
-            $datos[$i] = self::validarNullosPermitidos($datos[0]);
+            $datos[$i] = self::validarNullosPermitidos($datos[$i]);
             $contador_registros_incompletos += !self::validarExistenciaCampos($datos[$i]) ? 1 : 0;
             if ($contador_registros_incompletos > 0) {
                 AlertasController::error('Datos incompletos', 'No se recibieron todos los campos requeridos para uno o varios médicos, por favor verifique el archivo y vuelva a intentarlo.');
@@ -427,10 +495,6 @@ class MedicosController
                 die();
             }
         }
-        // echo "<pre>";
-        // print_r($datos);
-        // echo "</pre>";
-        // die();
         $medicos_registrados = 0;
         $medicos_no_registrados = 0;
         $resultados = [];
@@ -439,7 +503,7 @@ class MedicosController
         $resultados['no_registrados'] = [];
         foreach ($datos as $i => $valor) {
             $validateDateDuplicate = $this->baseModel->validateData('medicos', 'cedula', $valor['cedula']);
-            if (!empty($validateDateDuplicate)) {
+            if (!empty($validateDateDuplicate) && $valor['cedula'] != '1') {
                 $resultados['no_registrados'][] = ['resultado' => 'duplicado', 'codigo_validacion' => 1, 'mensaje' => 'La cédula ingresada ya se encuentra registrada en el sistema, verifique y vuelvalo a intentar.', 'data' => $valor];
                 $medicos_no_registrados += 1;
                 continue;
@@ -451,7 +515,7 @@ class MedicosController
                 continue;
             }
             $validateDateDuplicate = $this->baseModel->validateData('medicos', 'impre', $valor['impre']);
-            if (!empty($validateDateDuplicate)) {
+            if (!empty($validateDateDuplicate) && $valor['impre'] != '1') {
                 $resultados['no_registrados'][] = ['resultado' => 'duplicado', 'codigo_validacion' => 3, 'mensaje' => 'El número de IMPRE ingresado ya se encuentra registrado en el sistema, verifique y vuelvalo a intentar.', 'data' => $valor];
                 $medicos_no_registrados += 1;
                 continue;
@@ -463,23 +527,28 @@ class MedicosController
                 continue;
             }
             $validateDateDuplicate = $this->baseModel->validateData('medicos', 'numero_colegio', $valor['numero_colegio']);
-            if (!empty($validateDateDuplicate)) {
+            if (!empty($validateDateDuplicate) && $valor['numero_colegio'] != '1') {
                 $resultados['no_registrados'][] = ['resultado' => 'duplicado', 'codigo_validacion' => 5, 'mensaje' => 'El numero de colegio de medicos del Estado Aragua ingresado ya se encuentra registrado en el sistema, verifique y vuelvalo a intentar.', 'data' => $valor];
                 $medicos_no_registrados += 1;
                 continue;
             }
-            $validateDateDuplicate = $this->baseModel->validateData('medicos_detalles', 'matricula_ministerio', $valor['matricula_ministerio']);
-            if (!empty($validateDateDuplicate)) {
-                $resultados['no_registrados'][] = ['resultado' => 'duplicado', 'codigo_validacion' => 6, 'mensaje' => 'La matricula del ministerio ingresada ya se encuentra registrado en el sistema, verifique y vuelvalo a intentar.', 'data' => $valor];
-                $medicos_no_registrados += 1;
-                continue;
-            }
+            // echo "<pre>";
+            // print_r($datos);
+            // echo "</pre>";
+            // die();
             $resultMedicos = $this->medicos->store($valor);
             $data = $valor;
             $data['id_medico'] = $resultMedicos['id_medico'];
             $resultMedicosDetalles = $this->medicos_detalles->store($data);
             $this->cambios_estados->store($data['id_medico'], $valor['estado']);
-            $this->medicos_reconocimientos->store($data['id_medico']); 
+            $this->medicos_reconocimientos->store($data['id_medico']);
+            if (array_key_exists('id_especialidad', $valor) || array_key_exists('id_subespecialidad', $valor)) {
+                if (array_key_exists('id_especialidad', $data)) {
+                    $this->medicos_especialidades->store($data);
+                } else if (array_key_exists('id_subespecialidad', $data)) {
+                    $this->medicos_subespecialidades->store($data);
+                }
+            }
             $resultados['registrados'][] = ['resultado' => 'registrado', 'id_medico' => $data['id_medico'], 'data' => $valor];
             $medicos_registrados += 1;
             $mensaje = "El usuario " . $_SESSION["nombres_apellidos"] . " registró al médico " . $valor['nombres'] . " " . $valor['apellidos'] . " (V-" . $valor['cedula'] . ")";
@@ -502,7 +571,7 @@ class MedicosController
             PermisosHelper::mostrarErrorAcceso();
             return;
         }
-        
+
         $grados = $this->grados->getAllGrados();
         $especialidades = $this->especialidades->getAllEspecialidades();
         $subespecialidades = $this->subespecialidades->getAllSubespecialidades();
@@ -560,7 +629,7 @@ class MedicosController
             PermisosHelper::mostrarErrorAcceso();
             return;
         }
-        
+
         $request = self::validarNullosPermitidos($request);
         // $datos = ['$request' => $request, '$files' => $files];
         // self::imprimirDatosRecibidos($datos, true);
@@ -800,11 +869,12 @@ class MedicosController
         return $datos;
     }
 
-    public function search(string $cadena){
+    public function search(string $cadena)
+    {
         $data = $this->medicos->search($cadena);
         foreach ($data as $i => &$valor) {
             $valor['nombres'] = str_replace('_', ' ', $valor['nombres']);
-            $valor['apellidos'] = str_replace('_', ' ',$valor['apellidos']);
+            $valor['apellidos'] = str_replace('_', ' ', $valor['apellidos']);
             $valor['nombres_apellidos'] = $valor['nombres'] . ' ' . $valor['apellidos'];
         }
         header('Content-Type: application/json');
@@ -820,7 +890,7 @@ class MedicosController
             PermisosHelper::mostrarErrorAcceso();
             return;
         }
-        
+
         $grados = $this->grados->getAllGrados();
         $especialidades_medicos = $this->medicos_especialidades->show($id_medico);
         $subespecialidades_medicos = $this->medicos_subespecialidades->show($id_medico);
@@ -867,7 +937,7 @@ class MedicosController
             PermisosHelper::mostrarErrorAcceso();
             return;
         }
-        
+
         // Aquí continúa la lógica de eliminación si existe
     }
 
@@ -891,17 +961,14 @@ class MedicosController
     {
         foreach (self::camposEsperados as $i => $valor) {
             if (!array_key_exists($valor, $arrayData)) {
-                // echo $valor;
                 return false;
             }
             if ($valor === 'estado') {
                 if (!isset($arrayData[$valor])) {
                     return false;
-                    // echo $valor;
                 }
             } elseif (empty($arrayData[$valor])) {
                 return false;
-                // echo $valor;
             }
         }
         return true;
@@ -912,7 +979,6 @@ class MedicosController
         $CamposNulosPermitidos = [
             'rif',
             'correo',
-            'cedula',
             'impre'
         ];
         foreach ($CamposNulosPermitidos as $i => $valor) {
@@ -928,15 +994,22 @@ class MedicosController
     private static function validarExistenciaCampo(array $arrayData, string $clave_a_buscar): bool
     {
         if (!array_key_exists($clave_a_buscar, $arrayData)) {
+            echo "El campo {$clave_a_buscar} no existe en el array de datos.";
+            die();
             return false;
         }
         if ($clave_a_buscar === 'estado') {
             if (!isset($arrayData[$clave_a_buscar])) {
+                echo "El campo {$clave_a_buscar} no está definido en el array de datos.";
+                die();
                 return false;
             }
         } elseif (empty($arrayData[$clave_a_buscar])) {
+            echo "El campo {$clave_a_buscar} está vacío en el array de datos.";
+            die();
             return false;
         }
+        echo "El campo {$clave_a_buscar} existe y tiene un valor válido en el array de datos.";
         return true;
     }
 
@@ -949,6 +1022,82 @@ class MedicosController
             return false;
         }
         return true;
+    }
+
+    public static function separarNombreCompleto(string $nombreCompleto): array
+    {
+        $nombreCompleto = trim($nombreCompleto);
+
+        // Normalizar espacios múltiples
+        $nombreCompleto = preg_replace('/\s+/', ' ', $nombreCompleto);
+
+        if (empty($nombreCompleto)) {
+            return ['nombres' => '', 'apellidos' => ''];
+        }
+
+        // Prefijos o conectores comunes que forman una sola unidad con la siguiente palabra
+        $prefijos = ['de', 'del', 'la', 'las', 'los', 'san', 'santa', 'von', 'van', 'di', 'da'];
+
+        $palabras = explode(' ', $nombreCompleto);
+        $partes = [];
+
+        // Agrupar prefijos con su sustantivo correspondiente (ej. "de la Cruz" -> una sola palabra)
+        for ($i = 0; $i < count($palabras); $i++) {
+            $palabraActual = $palabras[$i];
+            $palabraLower = mb_strtolower($palabraActual, 'UTF-8');
+
+            if (in_array($palabraLower, $prefijos) && isset($palabras[$i + 1])) {
+                // Unir con el siguiente token
+                $palabras[$i + 1] = $palabraActual . ' ' . $palabras[$i + 1];
+            } else {
+                $partes[] = $palabraActual;
+            }
+        }
+
+        $cantPartes = count($partes);
+        $nombres = [];
+        $apellidos = [];
+
+        switch ($cantPartes) {
+            case 1:
+                // Caso: Solo 1 palabra (ej: "Pedro")
+                $nombres[] = $partes[0];
+                break;
+
+            case 2:
+                // Caso: 1 nombre + 1 apellido (ej: "Juan Pérez")
+                $nombres[] = $partes[0];
+                $apellidos[] = $partes[1];
+                break;
+
+            case 3:
+                // Caso: 2 nombres + 1 apellido (ej: "Juan Carlos Pérez")
+                // Regla: Se asume habitualmente 2 nombres y 1 apellido
+                $nombres[] = $partes[0];
+                $nombres[] = $partes[1];
+                $apellidos[] = $partes[2];
+                break;
+
+            case 4:
+                // Caso estándar: 2 nombres + 2 apellidos (ej: "Juan Carlos Pérez Gómez")
+                $nombres[] = $partes[0];
+                $nombres[] = $partes[1];
+                $apellidos[] = $partes[2];
+                $apellidos[] = $partes[3];
+                break;
+
+            default:
+                // Caso: 5 o más palabras (ej: "Juan Carlos Manuel Pérez Gómez")
+                // Regla: Los últimos 2 tokens se toman como apellidos, el resto como nombres
+                $apellidos = array_slice($partes, -2);
+                $nombres = array_slice($partes, 0, $cantPartes - 2);
+                break;
+        }
+
+        return [
+            'nombres' => implode(' ', $nombres),
+            'apellidos' => implode(' ', $apellidos)
+        ];
     }
 
     private static function validarDocumentosMultiples(array $archivos, array $configuracion = []): array

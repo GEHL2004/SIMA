@@ -18,7 +18,7 @@ class Medicos
 
     public function index()
     {
-        $sql = "SELECT M.id_medico, CONCAT_WS('_', M.nombres, M.apellidos) AS nombres_apellidos, M.numero_colegio, MD.estado 
+        $sql = "SELECT M.id_medico, CONCAT_WS('_', M.nombres, M.apellidos) AS nombres_apellidos, M.numero_colegio, MD.estado, M.cedula  
                 FROM medicos M
                 INNER JOIN medicos_detalles AS MD ON MD.id_medico = M.id_medico
                 WHERE MD.estado != 0;";

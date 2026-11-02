@@ -33,7 +33,7 @@ $puedeEliminar = PermisosHelper::tienePermiso(PermisosHelper::MODULO_MEDICOS, Pe
                             <th width="3%" scope="col" class="text-center bg-body-tertiary">#</th>
                             <th scope="col" class="text-center bg-body-tertiary">Nombres y Apellidos</th>
                             <th width="20%" scope="col" class="text-center bg-body-tertiary">N° de Colegio</th>
-                            <th width="20%" scope="col" class="text-center bg-body-tertiary">Estado</th>
+                            <th width="20%" scope="col" class="text-center bg-body-tertiary">Cédula</th>
                             <th width="15%" scope="col" class="text-center bg-body-tertiary">Acciones</th>
                         </tr>
                     </thead>

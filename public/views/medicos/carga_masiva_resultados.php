@@ -35,7 +35,7 @@
         <div class="table-responsive">
             <table class="table table-hover align-middle border">
                 <thead class="table-light">
-                    <tr>
+                    <tr class="text-center">
                         <th>Cédula</th>
                         <th>Nombre Completo</th>
                         <th>RIF</th>
@@ -45,10 +45,10 @@
                 </thead>
                 <tbody>
                     <?php foreach ($resultados['registrados'] as $medico): ?>
-                    <tr>
+                    <tr class="text-center">
                         <td class="fw-bold td-datatable"><?php echo $medico['data']['cedula']; ?></td>
                         <td class="td-datatable"><?php echo str_replace('_', ' ', $medico['data']['nombres']) . " " . str_replace('_', ' ', $medico['data']['apellidos']); ?></td>
-                        <td class="td-datatable"><?php echo $medico['data']['rif']; ?></td>
+                        <td class="td-datatable"><?php echo (empty($medico['data']['rif']) || is_null($medico['data']['rif']))  ? '-- No posee --' : $medico['data']['rif']; ?></td>
                         <td class="td-datatable"><span class="badge text-bg-info"><?php echo $medico['data']['nombre_grado_academico']; ?></span></td>
                         <td class="td-datatable"><span class="badge text-bg-success">Éxito</span></td>
                     </tr>
@@ -65,7 +65,7 @@
         <div class="table-responsive">
             <table class="table table-hover align-middle border">
                 <thead class="table-light">
-                    <tr>
+                    <tr class="text-center">
                         <th>Cédula</th>
                         <th>Nombre</th>
                         <th>Motivo del Error</th>
@@ -73,7 +73,7 @@
                 </thead>
                 <tbody>
                     <?php foreach ($resultados['no_registrados'] as $error): ?>
-                    <tr>
+                    <tr class="text-center">
                         <td class="text-danger fw-bold td-datatable"><?php echo $error['data']['cedula']; ?></td>
                         <td class="td-datatable"><?php echo str_replace('_', ' ', $error['data']['nombres']) . " " . str_replace('_', ' ', $error['data']['apellidos']); ?></td>
                         <td class="td-datatable">

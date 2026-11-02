@@ -36,6 +36,7 @@ class PermisosHelper
     const MODULO_SUBESPECIALIDADES = 'subespecialidades';
     const MODULO_MEDICOS = 'medicos';
     const MODULO_CARGA_MASIVA = 'carga_masiva';
+    const MODULO_CARGA_MASIVA_A_DOS = 'carga_masiva_a_dos';
     const MODULO_RECONOCIMIENTOS = 'reconocimientos';
     const MODULO_REPORTES = 'reportes';
     const MODULO_MANTENIMIENTOS = 'mantenimientos';
@@ -92,6 +93,12 @@ class PermisosHelper
                 self::ELIMINAR => true,
             ],
             self::MODULO_CARGA_MASIVA => [
+                self::VER => true,
+                self::REGISTRAR => true,
+                self::ACTUALIZAR => true,
+                self::ELIMINAR => true,
+            ],
+            self::MODULO_CARGA_MASIVA_A_DOS => [
                 self::VER => true,
                 self::REGISTRAR => true,
                 self::ACTUALIZAR => true,
@@ -177,6 +184,12 @@ class PermisosHelper
                 self::ACTUALIZAR => true,
                 self::ELIMINAR => false,
             ],
+            self::MODULO_CARGA_MASIVA_A_DOS => [
+                self::VER => true,
+                self::REGISTRAR => true,
+                self::ACTUALIZAR => true,
+                self::ELIMINAR => true,
+            ],
             self::MODULO_RECONOCIMIENTOS => [
                 self::VER => true,
                 self::REGISTRAR => true,
@@ -257,6 +270,12 @@ class PermisosHelper
                 self::ACTUALIZAR => true,
                 self::ELIMINAR => false,
             ],
+            self::MODULO_CARGA_MASIVA_A_DOS => [
+                self::VER => true,
+                self::REGISTRAR => true,
+                self::ACTUALIZAR => true,
+                self::ELIMINAR => true,
+            ],
             self::MODULO_RECONOCIMIENTOS => [
                 self::VER => true,
                 self::REGISTRAR => true,
@@ -332,6 +351,12 @@ class PermisosHelper
                 self::ELIMINAR => false,
             ],
             self::MODULO_CARGA_MASIVA => [
+                self::VER => false,
+                self::REGISTRAR => false,
+                self::ACTUALIZAR => false,
+                self::ELIMINAR => false,
+            ],
+            self::MODULO_CARGA_MASIVA_A_DOS => [
                 self::VER => false,
                 self::REGISTRAR => false,
                 self::ACTUALIZAR => false,

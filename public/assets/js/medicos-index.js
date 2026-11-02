@@ -54,7 +54,7 @@ dataD.forEach((elemento, index) => {
         contador: i + 1,
         Nombres_Apellidos: elemento["nombres_apellidos"],
         NumColegio: elemento["numero_colegio"],
-        Estado: estado,
+        Cedula: elemento["cedula"],
         Acciones: acciones,
     };
     i++;
@@ -80,8 +80,8 @@ const datos = {
             className: "text-center td-datatable",
         },
         {
-            data: "Estado",
-            title: "Estado",
+            data: "Cedula",
+            title: "Cédula",
             className: "text-center td-datatable",
         },
         {

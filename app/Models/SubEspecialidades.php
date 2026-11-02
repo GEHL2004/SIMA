@@ -45,6 +45,15 @@ class SubEspecialidades
         return $result;
     }
 
+    public function searchSubespecialidadText(string $nombre){
+        $sql = "SELECT id_subespecialidad, nombre 
+                FROM subespecialidades
+                WHERE nombre LIKE :nombre;";
+        $parametros = [':nombre' => "%$nombre%"];
+        $result = $this->conn->consultar($sql, $parametros);
+        return $result;
+    }
+
     public function store(array $data)
     {
         $sql = "SELECT * FROM subespecialidades WHERE nombre = :nombre;";

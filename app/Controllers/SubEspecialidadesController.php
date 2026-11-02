@@ -41,6 +41,11 @@ class SubEspecialidadesController
         return $data;
     }
 
+    public function searchSubespecialidadText(string $nombre){
+        $data = $this->subespecialidades->searchSubespecialidadText($nombre);
+        return $data;
+    }
+
     public function create()
     {
         $especialidades = $this->especialidades->getAllEspecialidades();

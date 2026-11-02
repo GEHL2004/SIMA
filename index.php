@@ -356,6 +356,10 @@ switch ($route) {
         (new MedicosController())->vista_carga_masiva();
         break;
 
+    case '/medicos-carga-masiva-a2':
+        (new MedicosController())->vista_carga_masiva();
+        break;
+
     case '/medicos-reconocimientos':
         (new MedicosReconocimientosController())->index();
         break;

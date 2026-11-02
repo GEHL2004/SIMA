@@ -39,8 +39,18 @@ class Especialidades
     {
         $sql = "SELECT E.id_especialidad, E.nombre, 'especialidad' as tipo
                 FROM especialidades E
-                WHERE activa = TRUE;";
+                WHERE activa = TRUE
+                ORDER BY nombre ASC;";
         $parametros = [];
+        $result = $this->conn->consultar($sql, $parametros);
+        return $result;
+    }
+
+    public function searchEspecialidadText(string $nombre){
+        $sql = "SELECT id_especialidad, nombre 
+                FROM especialidades
+                WHERE nombre LIKE :nombre;";
+        $parametros = [':nombre' => "%$nombre%"];
         $result = $this->conn->consultar($sql, $parametros);
         return $result;
     }

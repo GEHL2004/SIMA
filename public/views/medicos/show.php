@@ -121,43 +121,43 @@
                                     <table class="table table-borderless">
                                         <tr>
                                             <th width="auto">Nombres:</th>
-                                            <td><?php echo htmlspecialchars($medico['nombres']); ?></td>
+                                            <td class="td-datatable"><?php echo htmlspecialchars($medico['nombres']); ?></td>
                                         </tr>
                                         <tr>
                                             <th>Apellidos:</th>
-                                            <td><?php echo htmlspecialchars($medico['apellidos']); ?></td>
+                                            <td class="td-datatable"><?php echo htmlspecialchars($medico['apellidos']); ?></td>
                                         </tr>
                                         <tr>
                                             <th>Cédula:</th>
-                                            <td><?php echo htmlspecialchars($medico['cedula']); ?></td>
+                                            <td class="td-datatable"><?php echo htmlspecialchars($medico['cedula']); ?></td>
                                         </tr>
                                         <?php if (!empty($medico['rif'])): ?>
                                             <tr>
                                                 <th>RIF:</th>
-                                                <td><?php echo htmlspecialchars($medico['rif']); ?></td>
+                                                <td class="td-datatable"><?php echo htmlspecialchars($medico['rif']); ?></td>
                                             </tr>
                                         <?php endif; ?>
                                         <?php if (!empty($medico['impre'])): ?>
                                             <tr>
                                                 <th>IMPRE:</th>
-                                                <td><?php echo htmlspecialchars($medico['impre']); ?></td>
+                                                <td class="td-datatable"><?php echo htmlspecialchars($medico['impre']); ?></td>
                                             </tr>
                                         <?php endif; ?>
                                         <tr>
                                             <th>Nacionalidad:</th>
-                                            <td><?php echo htmlspecialchars($medico['nacionalidad']); ?></td>
+                                            <td class="td-datatable"><?php echo htmlspecialchars($medico['nacionalidad']); ?></td>
                                         </tr>
                                         <tr>
                                             <th>Fecha de Nacimiento:</th>
-                                            <td><?php echo date('d/m/Y', strtotime($medico['fecha_nacimiento'])); ?></td>
+                                            <td class="td-datatable"><?php echo date('d/m/Y', strtotime($medico['fecha_nacimiento'])); ?></td>
                                         </tr>
                                         <tr>
                                             <th>Lugar de Nacimiento:</th>
-                                            <td><?php echo htmlspecialchars($medico['lugar_nacimiento']); ?></td>
+                                            <td class="td-datatable"><?php echo htmlspecialchars($medico['lugar_nacimiento']); ?></td>
                                         </tr>
                                         <tr>
                                             <th>Tipo de Sangre:</th>
-                                            <td><?php echo htmlspecialchars($medico['tipo_sangre']); ?></td>
+                                            <td class="td-datatable"><?php echo htmlspecialchars($medico['tipo_sangre']); ?></td>
                                         </tr>
                                     </table>
                                 </div>
@@ -168,12 +168,12 @@
                                     <table class="table table-borderless">
                                         <tr>
                                             <th width="auto">Teléfono:</th>
-                                            <td><?php echo htmlspecialchars($medico['telefono']); ?></td>
+                                            <td class="td-datatable"><?php echo htmlspecialchars($medico['telefono']); ?></td>
                                         </tr>
                                         <?php if (!empty($medico['correo'])): ?>
                                             <tr>
                                                 <th>Correo Electrónico:</th>
-                                                <td>
+                                                <td class="td-datatable">
                                                     <a href="mailto:<?php echo htmlspecialchars($medico['correo']); ?>?subject=Colegio de Medicos del Estado Aragua&body=Hola,%20este%20es%20el%20cuerpo%20del%20mensaje">
                                                         <?php echo htmlspecialchars($medico['correo']); ?>
                                                     </a>
@@ -182,7 +182,7 @@
                                         <?php endif; ?>
                                         <tr>
                                             <th>Municipio:</th>
-                                            <td>
+                                            <td class="td-datatable">
                                                 <?php
                                                 $nombre_municipio = '';
                                                 foreach ($municipios as $municipio) {
@@ -197,7 +197,7 @@
                                         </tr>
                                         <tr>
                                             <th>Parroquia:</th>
-                                            <td>
+                                            <td class="td-datatable">
                                                 <?php
                                                 $nombre_parroquia = '';
                                                 if (isset($parroquias) && is_array($parroquias)) {
@@ -214,7 +214,7 @@
                                         </tr>
                                         <tr>
                                             <th>Dirección:</th>
-                                            <td><?php echo nl2br(htmlspecialchars($medico['direccion'])); ?></td>
+                                            <td class="td-datatable"><?php echo nl2br(htmlspecialchars($medico['direccion'])); ?></td>
                                         </tr>
                                     </table>
 
@@ -239,27 +239,27 @@
                                     <table class="table table-borderless">
                                         <tr>
                                             <th width="35%">Número de Colegio:</th>
-                                            <td><?php echo htmlspecialchars($medico['numero_colegio']); ?></td>
+                                            <td class="td-datatable"><?php echo htmlspecialchars($medico['numero_colegio']); ?></td>
                                         </tr>
                                         <tr>
                                             <th>Matrícula del Ministerio:</th>
-                                            <td><?php echo htmlspecialchars($medico['matricula_ministerio']); ?></td>
+                                            <td class="td-datatable"><?php echo htmlspecialchars($medico['matricula_ministerio']); ?></td>
                                         </tr>
                                         <tr>
                                             <th>Universidad de Graduación:</th>
-                                            <td><?php echo htmlspecialchars($medico['universidad_graduado']); ?></td>
+                                            <td class="td-datatable"><?php echo htmlspecialchars($medico['universidad_graduado']); ?></td>
                                         </tr>
                                         <tr>
                                             <th>Fecha de Egreso:</th>
-                                            <td><?php echo date('d/m/Y', strtotime($medico['fecha_egreso_universidad'])); ?></td>
+                                            <td class="td-datatable"><?php echo date('d/m/Y', strtotime($medico['fecha_egreso_universidad'])); ?></td>
                                         </tr>
                                         <tr>
                                             <th>Fecha de Inscripción:</th>
-                                            <td><?php echo date('d/m/Y', strtotime($medico['fecha_incripcion'])); ?></td>
+                                            <td class="td-datatable"><?php echo date('d/m/Y', strtotime($medico['fecha_incripcion'])); ?></td>
                                         </tr>
                                         <tr>
                                             <th>Grado Académico:</th>
-                                            <td>
+                                            <td class="td-datatable">
                                                 <?php
                                                 $grado_academico = '';
                                                 if (isset($grados) && is_array($grados)) {
@@ -276,11 +276,11 @@
                                         </tr>
                                         <tr>
                                             <th>Lugar de Trabajo:</th>
-                                            <td><?php echo nl2br(htmlspecialchars($medico['lugar_de_trabajo'])); ?></td>
+                                            <td class="td-datatable"><?php echo nl2br(htmlspecialchars($medico['lugar_de_trabajo'])); ?></td>
                                         </tr>
                                         <tr>
                                             <th>Registrado por:</th>
-                                            <td>
+                                            <td class="td-datatable">
                                                 <?php
                                                 $nombre_creador = 'Sistema';
                                                 if (isset($usuario_creador) && !empty($usuario_creador)) {
@@ -326,14 +326,14 @@
                                         <tbody>
                                             <?php foreach ($todas_especialidades as $esp) { ?>
                                                 <tr>
-                                                    <td>
+                                                    <td class="td-datatable">
                                                         <span class="badge <?php echo $esp['tipo'] == 'especialidad' ? 'bg-primary' : 'bg-purple'; ?>">
                                                             <?php echo $esp['tipo'] == 'especialidad' ? 'Especialidad' : 'Subespecialidad'; ?>
                                                         </span>
                                                     </td>
-                                                    <td><?php echo htmlspecialchars($esp['nombre']); ?></td>
-                                                    <td><?php echo htmlspecialchars($esp['universidad_obtenido']); ?></td>
-                                                    <td><?php echo date('d/m/Y', strtotime($esp['fecha_obtencion'])); ?></td>
+                                                    <td class="td-datatable"><?php echo htmlspecialchars($esp['nombre']); ?></td>
+                                                    <td class="td-datatable"><?php echo htmlspecialchars($esp['universidad_obtenido']); ?></td>
+                                                    <td class="td-datatable"><?php echo date('d/m/Y', strtotime($esp['fecha_obtencion'])); ?></td>
                                                 </tr>
                                             <?php } ?>
                                         </tbody>
@@ -474,8 +474,8 @@
                                                 }
                                                 ?>
                                                 <tr>
-                                                    <td><?php echo $index + 1; ?></td>
-                                                    <td>
+                                                    <td class="td-datatable"><?php echo $index + 1; ?></td>
+                                                    <td class="td-datatable">
                                                         <div class="d-flex align-items-center">
                                                             <i class="fas <?php echo $icono; ?> fa-2x text-primary me-3"></i>
                                                             <div>
@@ -484,7 +484,7 @@
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td>
+                                                    <td class="td-datatable">
                                                         <div class="btn-group" role="group">
                                                             <a href="<?php echo $documento['ruta_archivo']; ?>"
                                                                 class="btn btn-sm btn-primary"

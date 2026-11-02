@@ -45,6 +45,11 @@ class EspecialidadesController
         return $data;
     }
 
+    public function searchEspecialidadText(string $nombre){
+        $data = $this->especialidades->searchEspecialidadText($nombre);
+        return $data;
+    }
+
     public function create()
     {
         // Verificar permiso de registrar
