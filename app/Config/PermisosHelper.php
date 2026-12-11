@@ -658,7 +658,6 @@ class PermisosHelper
                 "No tienes permisos para realizar esta acción. El intento ha sido registrado."
             );
         }
-        
         // Redireccionar al home
         header("location: /SIMA/home");
         exit();

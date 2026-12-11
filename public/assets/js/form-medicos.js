@@ -729,6 +729,15 @@ function validarPasoActual(paso) {
             }
         });
 
+        // Validar formato de numero_mic y numero_mcm solo si tienen valor (opcionales)
+        ["numero_mic", "numero_mcm"].forEach((campoId) => {
+            const campo = document.getElementById(campoId);
+            if (campo && campo.value && !/^[A-Za-z0-9\-]+$/.test(campo.value.trim())) {
+                campo.classList.add("is-invalid");
+                esValido = false;
+            }
+        });
+
         // Validar que la fecha de egreso no sea futura
         const fechaEgreso = new Date(
             document.getElementById("fecha_egreso_universidad").value
@@ -1686,6 +1695,133 @@ document.getElementById("impre").addEventListener("input", function () {
     actualizarResumen();
 });
 
+// =====================================================================
+// SANITIZACIÓN ROBUSTA: numero_mic y numero_mcm
+// Solo letras (A-Z, a-z), números (0-9) y guion (-)
+// =====================================================================
+(function () {
+    const IDS_CAMPOS = ["numero_mic", "numero_mcm"];
+    const REGEX_VALIDA = /^[A-Za-z0-9\-]+$/;
+    const REGEX_INVALIDOS = /[^A-Za-z0-9\-]/g;
+
+    IDS_CAMPOS.forEach(function (campoId) {
+        const campo = document.getElementById(campoId);
+        if (!campo) {
+            // console.warn("[form-medicos] ❌ Campo NO encontrado:", campoId);
+            return;
+        }
+        // console.log("[form-medicos] ✅ Listener adjuntado a:", campoId);
+
+        function marcarInvalido(el) {
+            el.classList.remove("is-valid");
+            el.classList.add("is-invalid");
+            clearTimeout(el._invalidTimeout);
+            el._invalidTimeout = setTimeout(function () {
+                if (el.value && REGEX_VALIDA.test(el.value)) {
+                    el.classList.remove("is-invalid");
+                    el.classList.add("is-valid");
+                } else if (!el.value) {
+                    el.classList.remove("is-invalid", "is-valid");
+                }
+            }, 1200);
+        }
+
+        // CAPA 1: keydown
+        campo.addEventListener("keydown", function (e) {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            const teclasControl = [
+                "Backspace", "Delete", "Tab", "Enter",
+                "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown",
+                "Home", "End"
+            ];
+            if (teclasControl.indexOf(e.key) !== -1) return;
+            if (e.key.length === 1 && !/^[A-Za-z0-9\-]$/.test(e.key)) {
+                e.preventDefault();
+                marcarInvalido(campo);
+                // console.log("[form-medicos] 🚫 Carácter bloqueado en", campoId, "→", e.key);
+            }
+        });
+
+        // CAPA 2: input (paste, autofill)
+        campo.addEventListener("input", function () {
+            const original = this.value;
+            const limpio = original.replace(REGEX_INVALIDOS, "");
+            if (original !== limpio) {
+                const cursor = this.selectionStart || 0;
+                const antesCursor = original.slice(0, cursor).replace(REGEX_INVALIDOS, "");
+                this.value = limpio;
+                try { this.setSelectionRange(antesCursor.length, antesCursor.length); } catch (err) {}
+                marcarInvalido(this);
+            } else if (this.value) {
+                this.classList.remove("is-invalid");
+                this.classList.add("is-valid");
+            } else {
+                this.classList.remove("is-invalid", "is-valid");
+            }
+        });
+    });
+})();
+
+// =====================================================================
+// SANITIZACIÓN: numero_expediente (solo dígitos 0-9)
+// =====================================================================
+(function () {
+    const campo = document.getElementById("numero_expediente");
+    if (!campo) {
+        // console.warn("[form-medicos] ❌ Campo NO encontrado: numero_expediente");
+        return;
+    }
+    // console.log("[form-medicos] ✅ Listener adjuntado a: numero_expediente");
+
+    function marcarInvalido(el) {
+        el.classList.remove("is-valid");
+        el.classList.add("is-invalid");
+        clearTimeout(el._invalidTimeout);
+        el._invalidTimeout = setTimeout(function () {
+            if (el.value && /^\d+$/.test(el.value)) {
+                el.classList.remove("is-invalid");
+                el.classList.add("is-valid");
+            } else if (!el.value) {
+                el.classList.remove("is-invalid", "is-valid");
+            }
+        }, 1200);
+    }
+
+    // CAPA 1: keydown (bloquea teclas no numéricas)
+    campo.addEventListener("keydown", function (e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const teclasControl = [
+            "Backspace", "Delete", "Tab", "Enter",
+            "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown",
+            "Home", "End"
+        ];
+        if (teclasControl.indexOf(e.key) !== -1) return;
+        if (e.key.length === 1 && !/^\d$/.test(e.key)) {
+            e.preventDefault();
+            marcarInvalido(campo);
+            // console.log("[form-medicos] 🚫 Carácter bloqueado en numero_expediente →", e.key);
+        }
+    });
+
+    // CAPA 2: input (paste, autofill)
+    campo.addEventListener("input", function () {
+        const original = this.value;
+        const limpio = original.replace(/\D/g, "");
+        if (original !== limpio) {
+            const cursor = this.selectionStart || 0;
+            const antesCursor = original.slice(0, cursor).replace(/\D/g, "");
+            this.value = limpio;
+            try { this.setSelectionRange(antesCursor.length, antesCursor.length); } catch (err) {}
+            marcarInvalido(this);
+        } else if (this.value) {
+            this.classList.remove("is-invalid");
+            this.classList.add("is-valid");
+        } else {
+            this.classList.remove("is-invalid", "is-valid");
+        }
+    });
+})();
+
 // Validar formato de teléfono en tiempo real
 document
     .getElementById("telefono_inicio")
@@ -1752,6 +1888,20 @@ document.getElementById("medicoForm").addEventListener("submit", function (e) {
         );
         impreInput.focus();
         return;
+    }
+
+    // Validar número de expediente si tiene contenido (opcional)
+    const numeroExpedienteInput = document.getElementById("numero_expediente");
+    // console.log("[form-medicos] 🔍 Validando numero_expediente:",numeroExpedienteInput ? JSON.stringify(numeroExpedienteInput.value) : "CAMPO NULL");
+    if (numeroExpedienteInput && numeroExpedienteInput.value.trim() !== "") {
+        if (!/^\d{1,30}$/.test(numeroExpedienteInput.value.trim())) {
+            warning(
+                "Formato inválido",
+                "El número de expediente debe contener solo números (máximo 30 dígitos)."
+            );
+            numeroExpedienteInput.focus();
+            return;
+        }
     }
 
     // Validar correo si tiene contenido

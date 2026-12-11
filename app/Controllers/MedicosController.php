@@ -2,11 +2,12 @@
 
 namespace App\Controllers;
 
-use App\Controllers\Mantenimientos\{AuditoriaController, LeerExcelController, MunicipiosController, UsuariosController};
+use App\Controllers\Mantenimientos\{AuditoriaController, LeerExcelController, MunicipiosController};
 use App\Models\Mantenimientos\Grados;
 use App\Models\{BaseModels, Deportes, Medicos, MedicosCursos, MedicosDeportes, MedicosDetalles, MedicosDiplomados, MedicosDocumentos, MedicosEspecialidades, MedicosSubespecialidades};
 use App\Models\Mantenimientos\Usuarios;
 use App\Config\PermisosHelper;
+use App\Helpers\FuncionesVarias;
 
 class MedicosController
 {
@@ -86,10 +87,49 @@ class MedicosController
         }
 
         $data = $this->medicos->index();
-        foreach ($data as $i => $valor) {
-            $data[$i]['nombres_apellidos'] = str_replace('_', ' ', $valor['nombres_apellidos']);
+
+        $dataListado = [];
+        $i = 0;
+
+        $puedeRegistrar = PermisosHelper::tienePermiso(PermisosHelper::MODULO_MEDICOS, PermisosHelper::REGISTRAR);
+        $puedeActualizar = PermisosHelper::tienePermiso(PermisosHelper::MODULO_MEDICOS, PermisosHelper::ACTUALIZAR);
+        $puedeEliminar = PermisosHelper::tienePermiso(PermisosHelper::MODULO_MEDICOS, PermisosHelper::ELIMINAR);
+
+        foreach ($data as $valor) {
+            $id = (int) $valor['id_medico'];
+
+            // ── Acciones: misma estructura HTML que tenías en JS
+            $acciones  = '<div class="btn-group" role="group" aria-label="Basic example">';
+            $acciones .= '<a href="/SIMA/medicos-edit/' . $id . '">'
+                .  '<button type="button" class="btn btn-warning btn-sm" '
+                .  'style="border-top-right-radius: 0%; border-bottom-right-radius: 0%;" '
+                .  ($puedeActualizar ? '' : 'disabled') . '>'
+                .  '<i class="fa-regular fa-pen-to-square"></i>'
+                .  '</button></a>';
+
+            $acciones .= '<a href="/SIMA/medicos-show/' . $id . '">'
+                .  '<button type="button" class="btn btn-info btn-sm" style="border-radius: 0%;">'
+                .  '<i class="fa-solid fa-magnifying-glass"></i>'
+                .  '</button></a>';
+
+            $acciones .= '<button type="button" class="btn btn-danger btn-sm" '
+                .  'onclick="eliminar(' . $id . ');" '
+                .  ($puedeEliminar ? '' : 'disabled') . '>'
+                .  '<i class="fa-solid fa-x"></i>'
+                .  '</button>';
+            $acciones .= '</div>';
+
+            // ── Fila final lista para DataTables
+            $dataListado[] = [
+                'contador'          => $i + 1,
+                'Nombres_Apellidos' => str_replace('_', ' ', $valor['nombres_apellidos']),
+                'NumColegio'        => $valor['numero_colegio'],
+                'Cedula'            => $valor['cedula'],
+                'Acciones'          => $acciones,
+            ];
+            $i++;
         }
-        $dataJ = json_encode($data);
+        $dataJ = json_encode($dataListado);
         $dataJ = json_encode($dataJ);
         // echo "<pre>";
         // print_r($data);
@@ -147,7 +187,7 @@ class MedicosController
             PermisosHelper::mostrarErrorAcceso();
             return;
         }
-
+        // FuncionesVarias::imprimirDatosRecibidosEstructura($request);
         $request = self::validarNullosPermitidos($request);
         if (!self::validarExistenciaCampos($request)) {
             AlertasController::error('Campos incompletos', 'Por favor complete todos los campos requeridos del formulario');
@@ -160,6 +200,8 @@ class MedicosController
         }
         $request['nombres'] = mb_strtoupper(str_replace(' ', '_', $request['nombres']), 'UTF-8');
         $request['apellidos'] = mb_strtoupper(str_replace(' ', '_', $request['apellidos']), 'UTF-8');
+        $request['estado_expediente'] = empty($request['numero_expediente']) ? 0 : 1;
+        // FuncionesVarias::imprimirDatosRecibidosEstructura($request);
         $validateDateDuplicate = $this->baseModel->validateData('medicos', 'cedula', $request['cedula']);
         if (!empty($validateDateDuplicate)) {
             AlertasController::warning('Dato duplicado', 'La cédula ingresada ya se encuentra registrada en el sistema, verifique y vuelvalo a intentar.');
@@ -178,6 +220,18 @@ class MedicosController
             header('Location:' . $_ENV['BASE_PATH'] . '/medicos');
             die();
         }
+        $validateDateDuplicate = $this->baseModel->validateData('medicos', 'numero_mic', $request['numero_mic']);
+        if (!empty($validateDateDuplicate)) {
+            AlertasController::warning('Dato duplicado', 'El número de MIC ingresado ya se encuentra registrado en el sistema, verifique y vuelvalo a intentar.');
+            header('Location:' . $_ENV['BASE_PATH'] . '/medicos');
+            die();
+        }
+        $validateDateDuplicate = $this->baseModel->validateData('medicos', 'numero_mcm', $request['numero_mcm']);
+        if (!empty($validateDateDuplicate)) {
+            AlertasController::warning('Dato duplicado', 'El número de MCM ingresado ya se encuentra registrado en el sistema, verifique y vuelvalo a intentar.');
+            header('Location:' . $_ENV['BASE_PATH'] . '/medicos');
+            die();
+        }
         $validateDateDuplicate = $this->baseModel->validateData('medicos', 'correo', $request['correo']);
         if (!empty($validateDateDuplicate)) {
             AlertasController::warning('Dato duplicado', 'El correo electrónico ingresado ya se encuentra registrado en el sistema, verifique y vuelvalo a intentar.');
@@ -193,6 +247,12 @@ class MedicosController
         $validateDateDuplicate = $this->baseModel->validateData('medicos_detalles', 'matricula_ministerio', $request['matricula_ministerio']);
         if (!empty($validateDateDuplicate)) {
             AlertasController::warning('Dato duplicado', 'La matricula del ministerio ingresada ya se encuentra registrado en el sistema, verifique y vuelvalo a intentar.');
+            header('Location:' . $_ENV['BASE_PATH'] . '/medicos');
+            die();
+        }
+        $validateDateDuplicate = $this->baseModel->validateData('medicos_detalles', 'numero_expediente', $request['numero_expediente']);
+        if (!empty($validateDateDuplicate)) {
+            AlertasController::warning('Dato duplicado', 'El número de expediente ingresado ya se encuentra registrado en el sistema, verifique y vuelvalo a intentar.');
             header('Location:' . $_ENV['BASE_PATH'] . '/medicos');
             die();
         }
@@ -226,7 +286,7 @@ class MedicosController
             // Procesar especialidades
             $request['especialidades'] = self::procesarEspecialidades($request['especialidades']);
         }
-        if (self::validarExistenciaCampo($files, 'nombre_foto')) {
+        if ($files['nombre_foto']['error'] === 0) {
             if (!self::validarArrays($files['nombre_foto'], false)) {
                 AlertasController::error('Data Incompleta', 'La foto del medico no fue recibida');
                 header('Location:' . $_ENV['BASE_PATH'] . '/medicos');
@@ -270,7 +330,14 @@ class MedicosController
                 $request['nombresDocumentos'][] = ['nombre_en_directorio' => $valor['archivo'], 'nombre_original' => $valor['nombre_original']];
             }
         }
-        if (self::validarExistenciaCampo($files, 'documentos_multiples')) {
+        $error_documentos = 0;
+        foreach ($files['nuevos_documentos']['error'] as $valor) {
+            if ($valor != 0) {
+                $error_documentos = $valor;
+                break;
+            }
+        }
+        if ($error_documentos === 0) {
             if (!self::validarArrays($files['documentos_multiples'], false)) {
                 AlertasController::error('Data Incompleta', 'Los documentos individuales no fueron recibidos');
                 header('Location:' . $_ENV['BASE_PATH'] . '/medicos');
@@ -301,45 +368,13 @@ class MedicosController
         $resultMedicos = $this->medicos->store($request);
         $request['id_medico'] = $resultMedicos['id_medico'];
         $resultMedicosDetalles = $this->medicos_detalles->store($request);
-
-        if (self::validarExistenciaCampo($request, 'cursos')) {
-            foreach ($request['cursos'] as $i => $valor) {
-                $valor['id_medico'] = $request['id_medico'];
-                $this->medicos_cursos->store($valor);
-            }
-        }
-        if (self::validarExistenciaCampo($request, 'diplomados')) {
-            foreach ($request['diplomados'] as $i => $valor) {
-                $valor['id_medico'] = $request['id_medico'];
-                $this->medicos_diplomados->store($valor);
-            }
-        }
-        if (self::validarExistenciaCampo($request, 'deportes')) {
-            foreach ($request['deportes'] as $i => $valor) {
-                $this->medicos_deportes->store($valor, $request['id_medico']);
-            }
-        }
-        if (self::validarExistenciaCampo($request, 'especialidades')) {
-            foreach ($request['especialidades'] as $i => $valor) {
-                $valor['id_medico'] = $request['id_medico'];
-                if (!is_null($valor['id_especialidad'])) {
-                    $this->medicos_especialidades->store($valor);
-                } else {
-                    $this->medicos_subespecialidades->store($valor);
-                }
-            }
-        }
-        if (self::validarExistenciaCampo($files, 'documentos') || self::validarExistenciaCampo($files, 'documentos_multiples')) {
-            foreach ($request['nombresDocumentos'] as $i => $valor) {
-                $valor['id_medico'] = $request['id_medico'];
-                $resultado = $this->medicos_documentos->store($valor);
-            }
-        }
-        $this->cambios_estados->store($request['id_medico'], $request['estado']);
-        $this->medicos_reconocimientos->store($request['id_medico']);
+        // FuncionesVarias::imprimirDatosRecibidosEstructura($resultMedicosDetalles);
+        $data_nueva_medicos = $this->medicos->show($request['id_medico'])[0];
+        $data_nueva_medicos_detalles = $this->medicos_detalles->show($request['id_medico'])[0];
+        $nombreMedico = str_replace('_', ' ', $request['nombres'] . ' ' . $request['apellidos']);
         if ($resultMedicos['error'] == 0 && $resultMedicosDetalles['error'] == 0) {
-            $nombreMedico = str_replace('_', ' ', $request['nombres'] . $request['apellidos']);
-            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' registro al médico ' . $nombreMedico . '.']);
+            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' registro los datos basicos del médico ' . $nombreMedico . '.', 'entidad_afectada' => 'medicos', 'valores_anteriores' => json_encode([]), 'valores_nuevos' => json_encode($data_nueva_medicos)]);
+            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' registro los datos detallados del médico ' . $nombreMedico . '.', 'entidad_afectada' => 'medicos_detalles', 'valores_anteriores' => json_encode([]), 'valores_nuevos' => json_encode($data_nueva_medicos_detalles)]);
             AlertasController::success('Registro exitoso.');
         }
         if ($resultMedicos['error'] == 1) {
@@ -354,6 +389,56 @@ class MedicosController
         if ($resultMedicos['error'] == 4) {
             AlertasController::error('Dato duplicado', 'La matricula del ministerio ingresada ya se encuentra registrado en el sistema, verifique y vuelvalo a intentar.');
         }
+        if (self::validarExistenciaCampo($request, 'cursos')) {
+            foreach ($request['cursos'] as $i => $valor) {
+                $valor['id_medico'] = $request['id_medico'];
+                $id = $this->medicos_cursos->store($valor)['result'];
+                $data_nueva_cursos = $this->medicos_cursos->show_curso($id)[0];
+                $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' registro el curso del médico ' . $nombreMedico . ', cuyo curso es: ' . $data_nueva_cursos['nombre'] . '.', 'entidad_afectada' => 'medicos_cursos', 'valores_anteriores' => json_encode([]), 'valores_nuevos' => json_encode($data_nueva_cursos)]);
+            }
+        }
+        if (self::validarExistenciaCampo($request, 'diplomados')) {
+            foreach ($request['diplomados'] as $i => $valor) {
+                $valor['id_medico'] = $request['id_medico'];
+                $id = $this->medicos_diplomados->store($valor)['result'];
+                $data_nueva_diplomados = $this->medicos_diplomados->show_diplomado($id)[0];
+                $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' registro el diplomado del médico ' . $nombreMedico . ', cuyo diplomado es: ' . $data_nueva_diplomados['nombre'] . '.', 'entidad_afectada' => 'medicos_diplomados', 'valores_anteriores' => json_encode([]), 'valores_nuevos' => json_encode($data_nueva_diplomados)]);
+            }
+        }
+        if (self::validarExistenciaCampo($request, 'deportes')) {
+            foreach ($request['deportes'] as $i => $valor) {
+                $id = $this->medicos_deportes->store($valor, $request['id_medico'])['result'];
+                $data_nueva_deportes = $this->medicos_deportes->show_deporte($id)[0];
+                $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' registro que el médico ' . $nombreMedico . ', practica el deporte: ' . $data_nueva_deportes['nombre'] . '.', 'entidad_afectada' => 'medicos_deportes', 'valores_anteriores' => json_encode([]), 'valores_nuevos' => json_encode($data_nueva_deportes)]);
+            }
+        }
+        // FuncionesVarias::imprimirDatosRecibidosEstructura($request);
+        if (self::validarExistenciaCampo($request, 'especialidades')) {
+            foreach ($request['especialidades'] as $i => $valor) {
+                $valor['id_medico'] = $request['id_medico'];
+                if ($valor['tipo'] == 'especialidad') {
+                    $id = $this->medicos_especialidades->store($valor)['result'];
+                    $data_nueva_especialidades = $this->medicos_especialidades->show_especialidad($id)[0];
+                    $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' registro la especialidad del médico ' . $nombreMedico . ', cuya especialidad es: ' . $data_nueva_especialidades['nombre'] . '.', 'entidad_afectada' => 'medicos_especialidades', 'valores_anteriores' => json_encode([]), 'valores_nuevos' => json_encode($data_nueva_especialidades)]);
+                } else {
+                    $id = $this->medicos_subespecialidades->store($valor)['result'];
+                    $data_nueva_subespecialidades = $this->medicos_subespecialidades->show_subespecialidad($id)[0];
+                    $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' registro la subespecialidad del médico ' . $nombreMedico . ', cuya subespecialidad es: ' . $data_nueva_subespecialidades['nombre'] . '.', 'entidad_afectada' => 'medicos_subespecialidades', 'valores_anteriores' => json_encode([]), 'valores_nuevos' => json_encode($data_nueva_subespecialidades)]);
+                }
+            }
+        }
+        // FuncionesVarias::imprimirDatosRecibidosEstructura($request);
+        if (self::validarExistenciaCampo($files, 'documentos') || self::validarExistenciaCampo($files, 'documentos_multiples')) {
+            foreach ($request['nombresDocumentos'] as $i => $valor) {
+                $valor['id_medico'] = $request['id_medico'];
+                $id = $this->medicos_documentos->store($valor)['result'];
+                $data_nueva_documentos = $this->medicos_documentos->show_documento($id)[0];
+                $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' registro el documento del médico ' . $nombreMedico . ', cuyo documento es: ' . $data_nueva_documentos['nombre_documento'] . '.', 'entidad_afectada' => 'medicos_documentos', 'valores_anteriores' => json_encode([]), 'valores_nuevos' => json_encode($data_nueva_documentos)]);
+            }
+        }
+        $this->cambios_estados->store($request['id_medico'], $request['estado'], $nombreMedico);
+        $this->medicos_reconocimientos->store($request['id_medico'], $nombreMedico);
+        // FuncionesVarias::imprimirDatosRecibidosEstructura($request);
         header('Location:' . $_ENV['BASE_PATH'] . '/medicos');
         die();
     }
@@ -540,8 +625,8 @@ class MedicosController
             $data = $valor;
             $data['id_medico'] = $resultMedicos['id_medico'];
             $resultMedicosDetalles = $this->medicos_detalles->store($data);
-            $this->cambios_estados->store($data['id_medico'], $valor['estado']);
-            $this->medicos_reconocimientos->store($data['id_medico']);
+            // $this->cambios_estados->store($data['id_medico'], $valor['estado']);
+            // $this->medicos_reconocimientos->store($data['id_medico']);
             if (array_key_exists('id_especialidad', $valor) || array_key_exists('id_subespecialidad', $valor)) {
                 if (array_key_exists('id_especialidad', $data)) {
                     $this->medicos_especialidades->store($data);
@@ -629,8 +714,6 @@ class MedicosController
             PermisosHelper::mostrarErrorAcceso();
             return;
         }
-
-        $request = self::validarNullosPermitidos($request);
         // $datos = ['$request' => $request, '$files' => $files];
         // self::imprimirDatosRecibidos($datos, true);
         $request = self::validarNullosPermitidos($request);
@@ -645,6 +728,7 @@ class MedicosController
         }
         $request['nombres'] = mb_strtoupper(str_replace(' ', '_', $request['nombres']), 'UTF-8');
         $request['apellidos'] = mb_strtoupper(str_replace(' ', '_', $request['apellidos']), 'UTF-8');
+        $request['estado_expediente'] = empty($request['numero_expediente']) ? 0 : 1;
         $validateDateDuplicate = $this->baseModel->validateData('medicos', 'cedula', $request['cedula'], 'update', $request['id_medico'], 'id_medico');
         if (!empty($validateDateDuplicate)) {
             AlertasController::warning('Dato duplicado', 'La cédula ingresada ya se encuentra registrada en el sistema, verifique y vuelvalo a intentar.');
@@ -672,6 +756,24 @@ class MedicosController
         $validateDateDuplicate = $this->baseModel->validateData('medicos', 'numero_colegio', $request['numero_colegio'], 'update', $request['id_medico'], 'id_medico');
         if (!empty($validateDateDuplicate)) {
             AlertasController::warning('Dato duplicado', 'El numero de colegio de medicos del Estado Aragua ingresado ya se encuentra registrado en el sistema, verifique y vuelvalo a intentar.');
+            header('Location:' . $_ENV['BASE_PATH'] . '/medicos');
+            die();
+        }
+        $validateDateDuplicate = $this->baseModel->validateData('medicos', 'numero_mic', $request['numero_mic'], 'update', $request['id_medico'], 'id_medico');
+        if (!empty($validateDateDuplicate)) {
+            AlertasController::warning('Dato duplicado', '');
+            header('Location:' . $_ENV['BASE_PATH'] . '/medicos');
+            die();
+        }
+        $validateDateDuplicate = $this->baseModel->validateData('medicos', 'numero_mcm', $request['numero_mcm'], 'update', $request['id_medico'], 'id_medico');
+        if (!empty($validateDateDuplicate)) {
+            AlertasController::warning('Dato duplicado', '');
+            header('Location:' . $_ENV['BASE_PATH'] . '/medicos');
+            die();
+        }
+        $validateDateDuplicate = $this->baseModel->validateData('medicos_detalles', 'matricula_ministerio', $request['matricula_ministerio'], 'update', $request['id_medico'], 'id_medico');
+        if (!empty($validateDateDuplicate)) {
+            AlertasController::warning('Dato duplicado', 'La matricula del ministerio ingresada ya se encuentra registrado en el sistema, verifique y vuelvalo a intentar.');
             header('Location:' . $_ENV['BASE_PATH'] . '/medicos');
             die();
         }
@@ -730,13 +832,22 @@ class MedicosController
             } else if ($request['accion_foto'] == 'eliminar') {
                 $this->imagenes->eliminarImagen('medicos', $request['foto_actual']);
                 $request['nombre_foto'] = null;
-            } else {
+            } else if ($request['accion_foto'] == 'conservar') {
                 $request['nombre_foto'] = $request['foto_actual'];
+            } else {
+                $request['nombre_foto'] = null;
             }
         } else {
-            $request['nombre_foto'] = null;
+            $request['nombre_foto'] = $request['foto_actual'];
         }
-        if (self::validarExistenciaCampo($files, 'nuevos_documentos') && $files['nuevos_documentos']['error'][0] != 4) {
+        $error_documentos = 0;
+        foreach ($files['nuevos_documentos']['error'] as $valor) {
+            if ($valor != 0) {
+                $error_documentos = $valor;
+                break;
+            }
+        }
+        if (self::validarExistenciaCampo($files, 'nuevos_documentos') && $error_documentos === 0) {
             if (!self::validarArrays($files['nuevos_documentos'], false)) {
                 AlertasController::error('Data Incompleta', 'Los documentos nuevos no fueron recibidos');
                 header('Location:' . $_ENV['BASE_PATH'] . '/medicos');
@@ -748,7 +859,7 @@ class MedicosController
                     'campo_nombre' => 'nuevos_documentos',
                     'requerido' => false,
                     'max_archivos' => 20,
-                    'tamano_maximo' => 5 * 1024 * 1024 // 5MB
+                    'tamano_maximo' => 39 * 1024 * 1024 // 5MB
                 ]
             );
             if (!$validacionDocsMultiples['valido']) {
@@ -775,47 +886,22 @@ class MedicosController
                 if (!array_key_exists('conservar', $valor)) {
                     $nombre_en_directorio = $this->medicos_documentos->buscar_nombre_en_directorio($valor['id']);
                     $this->documentos->eliminarDocumento($nombre_en_directorio[0]['nombre_documento_directorio'], 'documentos_medicos', $subdirectorio);
+                    $documento_anterior = $this->medicos_documentos->show_documento($valor['id'])[0];
                     $this->medicos_documentos->delete_documento_individual($valor['id']);
+                    $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' eliminó el documento ' . $valor['nombre'] . ' del médico ' . str_replace('_', ' ', $request['nombres'] . ' ' . $request['apellidos']) . '.', 'entidad_afectada' => 'medicos_documentos', 'valores_anteriores' => json_encode($documento_anterior), 'valores_nuevos' => json_encode([])]);
                 }
             }
         }
-        // $datos = ['$request' => $request, '$files' => $files];
-        // self::imprimirDatosRecibidos($datos, true);
+        $nombreMedico = str_replace('_', ' ', $request['nombres'] . $request['apellidos']);
+        $data_antigua_medicos = $this->medicos->show_medico($request['id_medico'])[0];
         $resultMedicos = $this->medicos->update($request);
+        $data_nueva_medicos = $this->medicos->show_medico($request['id_medico'])[0];
+        $data_antigua_medicos_detalles = $this->medicos_detalles->show($request['id_medico'])[0];
         $resultMedicosDetalles = $this->medicos_detalles->update($request);
-        if (self::validarExistenciaCampo($request, 'cursos')) {
-            $this->medicos_cursos->update($request['id_medico'], $request['cursos']);
-        }
-        if (self::validarExistenciaCampo($request, 'diplomados')) {
-            $this->medicos_diplomados->update($request['id_medico'], $request['diplomados']);
-        }
-        if (self::validarExistenciaCampo($request, 'deportes')) {
-            $this->medicos_deportes->update($request['id_medico'], $request['deportes']);
-        }
-        if (self::validarExistenciaCampo($request, 'especialidades')) {
-            $this->medicos_especialidades->delete($request['id_medico']);
-            $this->medicos_subespecialidades->delete($request['id_medico']);
-            foreach ($request['especialidades'] as $i => $valor) {
-                $valor['id_medico'] = $request['id_medico'];
-                if (!is_null($valor['id_especialidad'])) {
-                    $this->medicos_especialidades->update($request['id_medico'], $valor);
-                } else {
-                    $this->medicos_subespecialidades->update($request['id_medico'], $valor);
-                }
-            }
-        }
-        if (self::validarExistenciaCampo($files, 'nuevos_documentos') && $files['nuevos_documentos']['error'][0] != 4) {
-            foreach ($request['nombresDocumentos'] as $i => $valor) {
-                $valor['id_medico'] = $request['id_medico'];
-                $resultado = $this->medicos_documentos->store($valor);
-            }
-        }
-        $this->cambios_estados->update($request['id_medico'], $request['estado']);
-        // $datos = ['$request' => $request, '$files' => $files];
-        // self::imprimirDatosRecibidos($datos, true);
+        $data_nueva_medicos_detalles = $this->medicos_detalles->show($request['id_medico'])[0];
         if ($resultMedicos['error'] == 0 && $resultMedicosDetalles['error'] == 0) {
-            $nombreMedico = str_replace('_', ' ', $request['nombres'] . $request['apellidos']);
-            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' modifico los datos del médico perteneciente de la cedula de indentidad ' . $request['cedula']]);
+            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' actualizó los datos basicos del médico ' . $nombreMedico . '.', 'entidad_afectada' => 'medicos', 'valores_anteriores' => json_encode($data_antigua_medicos), 'valores_nuevos' => json_encode($data_nueva_medicos)]);
+            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' actualizó los datos detallados del médico ' . $nombreMedico . '.', 'entidad_afectada' => 'medicos_detalles', 'valores_anteriores' => json_encode($data_antigua_medicos_detalles), 'valores_nuevos' => json_encode($data_nueva_medicos_detalles)]);
             AlertasController::success('Actualización Exitosa.');
         }
         if ($resultMedicos['error'] == 1) {
@@ -830,6 +916,67 @@ class MedicosController
         if ($resultMedicos['error'] == 4) {
             AlertasController::error('Dato duplicado', 'La matricula del ministerio ingresada ya se encuentra registrado en el sistema, verifique y vuelvalo a intentar.');
         }
+        if (self::validarExistenciaCampo($request, 'cursos')) {
+            $data_antigua_cursos = $this->medicos_cursos->show($request['id_medico']);
+            $this->medicos_cursos->update($request['id_medico'], $request['cursos']);
+            $data_nueva_cursos = $this->medicos_cursos->show($request['id_medico']);
+            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' actualizó los cursos del médico ' . $nombreMedico . '.', 'entidad_afectada' => 'medicos_cursos', 'valores_anteriores' => json_encode($data_antigua_cursos[0]), 'valores_nuevos' => json_encode($data_nueva_cursos[0])]);
+        }
+        if (self::validarExistenciaCampo($request, 'diplomados')) {
+            $data_antigua_diplomados = $this->medicos_diplomados->show($request['id_medico']);
+            $this->medicos_diplomados->update($request['id_medico'], $request['diplomados']);
+            $data_nueva_diplomados = $this->medicos_diplomados->show($request['id_medico']);
+            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' actualizó los diplomados del médico ' . $nombreMedico . '.', 'entidad_afectada' => 'medicos_diplomados', 'valores_anteriores' => json_encode($data_antigua_diplomados[0]), 'valores_nuevos' => json_encode($data_nueva_diplomados[0])]);
+        }
+        if (self::validarExistenciaCampo($request, 'deportes')) {
+            $data_antigua_deportes = $this->medicos_deportes->show($request['id_medico']);
+            $this->medicos_deportes->update($request['id_medico'], $request['deportes']);
+            $data_nueva_deportes = $this->medicos_deportes->show($request['id_medico']);
+            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' actualizó los deportes del médico ' . $nombreMedico . '.', 'entidad_afectada' => 'medicos_deportes', 'valores_anteriores' => json_encode($data_antigua_deportes[0]), 'valores_nuevos' => json_encode($data_nueva_deportes[0])]);
+        }
+        if (self::validarExistenciaCampo($request, 'especialidades')) {
+            $data_antigua_especialidades = $this->medicos_especialidades->show($request['id_medico']);
+            $data_antigua_subespecialidades = $this->medicos_subespecialidades->show($request['id_medico']);
+            $this->medicos_especialidades->delete($request['id_medico']);
+            $this->medicos_subespecialidades->delete($request['id_medico']);
+            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' eliminó las especialidades del médico ' . $nombreMedico . '.', 'entidad_afectada' => 'medicos_especialidades', 'valores_anteriores' => json_encode($data_antigua_especialidades), 'valores_nuevos' => json_encode([])]);
+            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' eliminó las subespecialidades del médico ' . $nombreMedico . '.', 'entidad_afectada' => 'medicos_subespecialidades', 'valores_anteriores' => json_encode($data_antigua_subespecialidades), 'valores_nuevos' => json_encode([])]);
+            // $datos = ['$request' => $request, '$files' => $files];
+            // FuncionesVarias::imprimirDatosRecibidosEstructura($datos);
+            foreach ($request['especialidades'] as $i => $valor) {
+                $valor['id_medico'] = $request['id_medico'];
+                // FuncionesVarias::imprimirDatosRecibidosEstructura($valor);
+                if (str_contains($valor['id_especialidad'], 'esp_')) {
+                    $id = $this->medicos_especialidades->update($request['id_medico'], $valor)['result'];
+                    $data_nueva_especialidades = $this->medicos_especialidades->show_especialidad($id)[0];
+                    $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' le registro al médico ' . $nombreMedico . ' la especialidad ' . $data_nueva_especialidades['nombre'], 'entidad_afectada' => 'medicos_especialidades', 'valores_anteriores' => json_encode([]), 'valores_nuevos' => json_encode($data_nueva_especialidades)]);
+                    // FuncionesVarias::imprimirDatosRecibidosEstructura($data_nueva_especialidades);
+                } else {
+                    $id = $this->medicos_subespecialidades->update($request['id_medico'], $valor)['result'];
+                    $data_nueva_subespecialidades = $this->medicos_subespecialidades->show_subespecialidad($id)[0];
+                    // FuncionesVarias::imprimirDatosRecibidosEstructura($data_nueva_subespecialidades);
+                    $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' le registro al médico ' . $nombreMedico . ' la subespecialidad ' . $data_nueva_subespecialidades['nombre'], 'entidad_afectada' => 'medicos_subespecialidades', 'valores_anteriores' => json_encode([]), 'valores_nuevos' => json_encode($data_nueva_subespecialidades)]);
+                }
+            }
+        }
+        $error_documentos = 0;
+        foreach ($files['nuevos_documentos']['error'] as $valor) {
+            if ($valor != 0) {
+                $error_documentos = $valor;
+                break;
+            }
+        }
+        if (self::validarExistenciaCampo($files, 'nuevos_documentos') && $error_documentos === 0) {
+            foreach ($request['nombresDocumentos'] as $i => $valor) {
+                $valor['id_medico'] = $request['id_medico'];
+                $id = $this->medicos_documentos->store($valor)['result'];
+                $data_nueva_documentos = $this->medicos_documentos->show_documento($id)[0];
+                $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' registro el documento del médico ' . $nombreMedico . ', cuyo documento es: ' . $data_nueva_documentos['nombre_documento'] . '.', 'entidad_afectada' => 'medicos_documentos', 'valores_anteriores' => json_encode([]), 'valores_nuevos' => json_encode($data_nueva_documentos)]);
+            }
+        }
+        $this->cambios_estados->update($request['id_medico'], $request['estado'], $nombreMedico);
+        // $datos = ['$request' => $request, '$files' => $files];
+        // FuncionesVarias::imprimirDatosRecibidosEstructura($datos);
         header('Location:' . $_ENV['BASE_PATH'] . '/medicos');
         die();
     }
@@ -918,9 +1065,24 @@ class MedicosController
         $id_medico = intval(explode('__', $cadena)[0]);
         $estado = intval(explode('__', $cadena)[1]);
         $cedulaMedico = $this->medicos->show($id_medico)[0]['cedula'];
+        $especialidades_medicos = $this->medicos_especialidades->show($id_medico);
+        $subespecialidades_medicos = $this->medicos_subespecialidades->show($id_medico);
+        $medico = $this->medicos->show($id_medico)[0];
+        $medico['nombres'] = str_replace('_', ' ', $medico['nombres']);
+        $medico['apellidos'] = str_replace('_', ' ', $medico['apellidos']);
+        $documentos_medico = $this->medicos_documentos->show($id_medico);
+        $DIRECTORIO_BASE = $_ENV['APP_URL'] . $_ENV['BASE_PATH'] . $_ENV['APP_PUBLIC'] . '/assets/documents/documentos_medicos/' . $medico['directorio'] . '/';
+        foreach ($documentos_medico as $i => $valor) {
+            $documentos_medico[$i]['ruta_archivo'] = $DIRECTORIO_BASE . $valor['ruta_archivo'];
+        }
+        $cursos_medico = $this->medicos_cursos->show($id_medico);
+        $diplomados_medico = $this->medicos_diplomados->show($id_medico);
+        $deportes_medico = $this->medicos_deportes->show($id_medico);
+        $usuario_creador = $this->usuarios->show($_SESSION['id_usuario'])[0];
+        $datos = ['medicos' => $medico, 'especialidades_medicos' => $especialidades_medicos, 'subespecialidades_medicos' => $subespecialidades_medicos, 'documentos_medico' => $documentos_medico, 'cursos_medico' => $cursos_medico, 'diplomados_medico' => $diplomados_medico, 'deportes_medico' => $deportes_medico, 'usuario_creador' => $usuario_creador];
         $result = $this->medicos_detalles->changeStatus($id_medico, $estado);
         if ($result['error'] == 0) {
-            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' elimino al médico perteneciente de la cedula de indentidad ' . $cedulaMedico]);
+            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' elimino al médico perteneciente de la cedula de indentidad ' . $cedulaMedico . ', cuyo nombre es ' . str_replace('_', ' ', $medico['nombres'] . ' ' . $medico['apellidos']) . '.', 'entidad_afectada' => 'medico, especialidades_medicos, subespecialidades_medicos, documentos_medico, cursos_medico, diplomados_medico, deportes_medico, usuario_creador', 'valores_anteriores' => json_encode($datos), 'valores_nuevos' => json_encode([])]);
             AlertasController::success('Medico eliminado exitosamente.');
         } else {
             AlertasController::error('Error al eliminar el medico.', 'Por favor intente nuevamente.');
@@ -948,13 +1110,13 @@ class MedicosController
                 echo "----- " . $indice . " -----<br>";
             }
             echo "<pre>";
-            print_r($valor);
+            var_dump($valor);
             echo "</pre>";
             echo "<br>";
             echo "<br>";
             echo "<br>";
         }
-        die();
+        // die();
     }
 
     private static function validarExistenciaCampos(array $arrayData): bool
@@ -979,7 +1141,10 @@ class MedicosController
         $CamposNulosPermitidos = [
             'rif',
             'correo',
-            'impre'
+            'impre',
+            'numero_mic',
+            'numero_mcm',
+            'numero_expediente'
         ];
         foreach ($CamposNulosPermitidos as $i => $valor) {
             if (!array_key_exists($valor, $arrayData)) {
@@ -994,22 +1159,19 @@ class MedicosController
     private static function validarExistenciaCampo(array $arrayData, string $clave_a_buscar): bool
     {
         if (!array_key_exists($clave_a_buscar, $arrayData)) {
-            echo "El campo {$clave_a_buscar} no existe en el array de datos.";
-            die();
+            // echo "El campo {$clave_a_buscar} no existe en el array de datos.";
             return false;
         }
         if ($clave_a_buscar === 'estado') {
             if (!isset($arrayData[$clave_a_buscar])) {
-                echo "El campo {$clave_a_buscar} no está definido en el array de datos.";
-                die();
+                // echo "El campo {$clave_a_buscar} no está definido en el array de datos.";
                 return false;
             }
         } elseif (empty($arrayData[$clave_a_buscar])) {
-            echo "El campo {$clave_a_buscar} está vacío en el array de datos.";
-            die();
+            // echo "El campo {$clave_a_buscar} está vacío en el array de datos.";
             return false;
         }
-        echo "El campo {$clave_a_buscar} existe y tiene un valor válido en el array de datos.";
+        // echo "El campo {$clave_a_buscar} existe y tiene un valor válido en el array de datos.";
         return true;
     }
 

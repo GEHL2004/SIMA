@@ -1,11 +1,12 @@
 <aside class="sidebar sidebar-default sidebar-white sidebar-base navs-rounded-all ">
-<?php
-use App\Config\PermisosHelper;
+  <?php
 
-// Obtener el nivel de acceso actual
-$nivel_actual = PermisosHelper::getNivelActual();
-$nombre_rol = PermisosHelper::getNombreRol($nivel_actual);
-?>
+  use App\Config\PermisosHelper;
+
+  // Obtener el nivel de acceso actual
+  $nivel_actual = PermisosHelper::getNivelActual();
+  $nombre_rol = PermisosHelper::getNombreRol($nivel_actual);
+  ?>
   <div class="sidebar-header d-flex align-items-center justify-content-start">
     <a href="/SIMA/home" class="navbar-brand">
       <!--Logo start-->
@@ -18,7 +19,7 @@ $nombre_rol = PermisosHelper::getNombreRol($nivel_actual);
         </div>
       </div>
       <!--logo End-->
-      <h4 class="logo-title">CMA</h4>
+      <h4 class="logo-title">SIMA</h4>
     </a>
     <div class="sidebar-toggle" data-toggle="sidebar" data-active="true">
       <i class="icon">
@@ -169,38 +170,107 @@ $nombre_rol = PermisosHelper::getNombreRol($nivel_actual);
                 </a>
               </li>
               <?php if (PermisosHelper::tienePermiso(PermisosHelper::MODULO_CARGA_MASIVA, PermisosHelper::VER)) { ?>
-              <li class="nav-item">
-                <a class="nav-link " href="/SIMA/medicos-carga-masiva">
-                  <i class="icon">
-                    <svg class="icon-10" xmlns="http://www.w3.org/2000/svg" width="10" viewBox="0 0 24 24" fill="currentColor">
-                      <g>
-                        <circle cx="12" cy="12" r="8" fill="currentColor"></circle>
-                      </g>
-                    </svg>
-                  </i>
-                  <i class="sidenav-mini-icon">CM</i>
-                  <span class="item-name">Carga Masiva</span>
-                </a>
-              </li>
+                <li class="nav-item">
+                  <a class="nav-link " href="/SIMA/medicos-carga-masiva">
+                    <i class="icon">
+                      <svg class="icon-10" xmlns="http://www.w3.org/2000/svg" width="10" viewBox="0 0 24 24" fill="currentColor">
+                        <g>
+                          <circle cx="12" cy="12" r="8" fill="currentColor"></circle>
+                        </g>
+                      </svg>
+                    </i>
+                    <i class="sidenav-mini-icon">CM</i>
+                    <span class="item-name">Carga Masiva</span>
+                  </a>
+                </li>
               <?php } ?>
               <?php if (PermisosHelper::tienePermiso(PermisosHelper::MODULO_RECONOCIMIENTOS, PermisosHelper::VER)) { ?>
-              <li class="nav-item">
-                <a class="nav-link " href="/SIMA/medicos-reconocimientos">
-                  <i class="icon">
-                    <svg class="icon-10" xmlns="http://www.w3.org/2000/svg" width="10" viewBox="0 0 24 24" fill="currentColor">
-                      <g>
-                        <circle cx="12" cy="12" r="8" fill="currentColor"></circle>
-                      </g>
-                    </svg>
-                  </i>
-                  <i class="sidenav-mini-icon">R</i>
-                  <span class="item-name">Reconocimientos</span>
-                </a>
-              </li>
+                <li class="nav-item">
+                  <a class="nav-link " href="/SIMA/medicos-reconocimientos">
+                    <i class="icon">
+                      <svg class="icon-10" xmlns="http://www.w3.org/2000/svg" width="10" viewBox="0 0 24 24" fill="currentColor">
+                        <g>
+                          <circle cx="12" cy="12" r="8" fill="currentColor"></circle>
+                        </g>
+                      </svg>
+                    </i>
+                    <i class="sidenav-mini-icon">R</i>
+                    <span class="item-name">Reconocimientos</span>
+                  </a>
+                </li>
               <?php } ?>
             </ul>
           </li>
         <?php } ?>
+
+        <?php if (isset($_SESSION["nivel_acceso"])) { ?>
+          <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="collapse" href="#finanzas" role="button" aria-expanded="false" aria-controls="finanzas">
+              <i class="fa-solid fa-coins"></i>
+              <span class="item-name">Finanzas</span>
+              <i class="right-icon">
+                <svg class="icon-18" xmlns="http://www.w3.org/2000/svg" width="18" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+              </i>
+            </a>
+            <ul class="sub-nav collapse" id="finanzas" data-bs-parent="#sidebar-menu">
+              <li class="nav-item">
+                <a class="nav-link " href="#">
+                  <i class="icon">
+                    <svg class="icon-10" xmlns="http://www.w3.org/2000/svg" width="10" viewBox="0 0 24 24" fill="currentColor">
+                      <g>
+                        <circle cx="12" cy="12" r="8" fill="currentColor"></circle>
+                      </g>
+                    </svg>
+                  </i>
+                  <i class="sidenav-mini-icon"> MP </i>
+                  <span class="item-name"> Metodos de Pago </span>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link " href="#">
+                  <i class="icon">
+                    <svg class="icon-10" xmlns="http://www.w3.org/2000/svg" width="10" viewBox="0 0 24 24" fill="currentColor">
+                      <g>
+                        <circle cx="12" cy="12" r="8" fill="currentColor"></circle>
+                      </g>
+                    </svg>
+                  </i>
+                  <i class="sidenav-mini-icon"> PD </i>
+                  <span class="item-name">Periodos</span>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link " href="#">
+                  <i class="icon">
+                    <svg class="icon-10" xmlns="http://www.w3.org/2000/svg" width="10" viewBox="0 0 24 24" fill="currentColor">
+                      <g>
+                        <circle cx="12" cy="12" r="8" fill="currentColor"></circle>
+                      </g>
+                    </svg>
+                  </i>
+                  <i class="sidenav-mini-icon"> PG </i>
+                  <span class="item-name">Pagos</span>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link " href="#">
+                  <i class="icon">
+                    <svg class="icon-10" xmlns="http://www.w3.org/2000/svg" width="10" viewBox="0 0 24 24" fill="currentColor">
+                      <g>
+                        <circle cx="12" cy="12" r="8" fill="currentColor"></circle>
+                      </g>
+                    </svg>
+                  </i>
+                  <i class="sidenav-mini-icon"> D </i>
+                  <span class="item-name">Deudas</span>
+                </a>
+              </li>
+            </ul>
+          </li>
+        <?php } ?>
+
         <?php if (isset($_SESSION["nivel_acceso"])) { ?>
           <li class="nav-item">
             <a class="nav-link" data-bs-toggle="collapse" href="#pagos" role="button" aria-expanded="false" aria-controls="medicos">

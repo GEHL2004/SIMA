@@ -55,6 +55,26 @@ class MedicosReconocimientos
         return $result;
     }
 
+    public function show(int $id_medico)
+    {
+        $sql = "SELECT MR.id_medico_reconocimiento, MR.id_medico, MR.tipo_reconocimiento, MR.fecha_de_entrega
+                FROM medicos_reconocimientos MR
+                WHERE MR.id_medico = :id_medico;";
+        $parametros = [':id_medico' => $id_medico];
+        $result = $this->conn->consultar($sql, $parametros);
+        return $result;
+    }
+
+    public function show_reconocimiento(int $id_medico_reconocimiento)
+    {
+        $sql = "SELECT MR.id_medico_reconocimiento, MR.id_medico, MR.tipo_reconocimiento, MR.fecha_de_entrega
+                FROM medicos_reconocimientos MR
+                WHERE MR.id_medico_reconocimiento = :id_medico_reconocimiento;";
+        $parametros = [':id_medico_reconocimiento' => $id_medico_reconocimiento];
+        $result = $this->conn->consultar($sql, $parametros);
+        return $result;
+    }
+
     public function delete($data)
     {
         $sql = "DELETE FROM medicos_reconocimientos 

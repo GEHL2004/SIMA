@@ -4,8 +4,6 @@ use App\Config\PermisosHelper;
 
 // Verificar permisos para mostrar/ocultar botones
 $puedeRegistrar = PermisosHelper::tienePermiso(PermisosHelper::MODULO_MEDICOS, PermisosHelper::REGISTRAR);
-$puedeActualizar = PermisosHelper::tienePermiso(PermisosHelper::MODULO_MEDICOS, PermisosHelper::ACTUALIZAR);
-$puedeEliminar = PermisosHelper::tienePermiso(PermisosHelper::MODULO_MEDICOS, PermisosHelper::ELIMINAR);
 ?>
 
 <div class="conatiner-fluid content-inner py-3">
@@ -47,9 +45,6 @@ $puedeEliminar = PermisosHelper::tienePermiso(PermisosHelper::MODULO_MEDICOS, Pe
 
 <script>
     var dataD = JSON.parse(<?php echo $dataJ ?>);
-    // Permisos del usuario para JavaScript
-    var puedeActualizar = <?php echo $puedeActualizar ? 'true' : 'false'; ?>;
-    var puedeEliminar = <?php echo $puedeEliminar ? 'true' : 'false'; ?>;
 </script>
 
 <script src="<?php echo $_ENV['APP_URL'] . $_ENV['BASE_PATH'] . $_ENV['APP_PUBLIC']; ?>/assets/js/medicos-index.js"></script>

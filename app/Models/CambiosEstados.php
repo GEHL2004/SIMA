@@ -105,6 +105,20 @@ class CambiosEstados
         }
     }
 
+    public function show(int $id_cambio_estado_medico)
+    {
+        try {
+            $sql = "SELECT * 
+                    FROM cambios_estados_medicos 
+                    WHERE id_cambio_estado_medico = :id_cambio_estado_medico;";
+            $parametros = [':id_cambio_estado_medico' => $id_cambio_estado_medico];
+            $result = $this->conn->consultar($sql, $parametros);
+            return ['error' => 0, 'result' => $result];
+        } catch (Exception $e) {
+            return ['error' => 1, 'result' => $e->getMessage()];
+        }
+    }
+
     public function delete(int $id_cambio_estado_medico)
     {
         try {

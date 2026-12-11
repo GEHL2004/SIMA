@@ -17,15 +17,21 @@ class SistemasCorporales
 
     public function index()
     {
-        $sql = "SELECT id_sistema_corporal, nombre, descripcion FROM sistemas_corporales;";
-        $parametros = [];
-        $result = $this->conn->consultar($sql, $parametros);
-        return $result;
+        try {
+            $sql = "SELECT id_sistema_corporal, nombre, descripcion 
+                    FROM sistemas_corporales;";
+            $parametros = [];
+            $result = $this->conn->consultar($sql, $parametros);
+            return ['result' => 0, 'data' => $result];
+        } catch (Exception $e) {
+            return ['result' => 1, 'error' => 'Error al obtener los sistemas corporales: ' . $e->getMessage()];
+        }
     }
 
     public function getAllSistemasCorporales()
     {
-        $sql = "SELECT id_sistema_corporal, nombre FROM sistemas_corporales;";
+        $sql = "SELECT id_sistema_corporal, nombre 
+                FROM sistemas_corporales;";
         $parametros = [];
         $result = $this->conn->consultar($sql, $parametros);
         return $result;
@@ -34,63 +40,71 @@ class SistemasCorporales
     public function store(array $data)
     {
         try {
-            $sql = "SELECT * FROM sistemas_corporales WHERE nombre = :nombre;";
+            $sql = "SELECT * 
+                    FROM sistemas_corporales 
+                    WHERE nombre = :nombre;";
             $parametros = [':nombre' => $data['nombre']];
             $result = $this->conn->consultar($sql, $parametros);
             if (!empty($result)) {
-                return 1;
+                return ['result' => 1, 'message' => 'El nombre de este sistema corporal ya se encuentra registrado en el sistema, verifique y vuelvalo a intentar.'];
             }
-            $sql = "INSERT INTO sistemas_corporales(nombre, descripcion, id_creador) 
-                    VALUES(:nombre, :descripcion, :id_creador)";
-            $parametros = [':nombre' => $data['nombre'], ':descripcion' => $data['descripcion'], ':id_creador' => $_SESSION['id_usuario']];
-            $this->conn->ejecutar($sql, $parametros);
+            $sql = "INSERT INTO sistemas_corporales(nombre, descripcion) 
+                    VALUES(:nombre, :descripcion)";
+            $parametros = [':nombre' => $data['nombre'], ':descripcion' => $data['descripcion']];
+            $id_incertado = $this->conn->ejecutar($sql, $parametros);
+            return ['result' => 0, 'id_incertado' => $id_incertado];
         } catch (Exception $e) {
-            die('(Modelo). Error al registrar el sistema corporal: ' . $e->getMessage());
+            return ['result' => 1, 'message' => 'Error al registrar el sistema corporal: ' . $e->getMessage()];
         }
     }
 
     public function update(array $data)
     {
         try {
-            $sql = "SELECT * FROM sistemas_corporales 
+            $sql = "SELECT * 
+                    FROM sistemas_corporales 
                     WHERE nombre = :nombre AND id_sistema_corporal != :id_sistema_corporal;";
             $parametros = [':nombre' => $data['nombre'], ':id_sistema_corporal' => $data['id_sistema_corporal']];
             $result = $this->conn->consultar($sql, $parametros);
             if (!empty($result)) {
-                return 1;
+                return ['result' => 1, 'message' => 'El nombre de este sistema corporal ya se encuentra registrado en el sistema, verifique y vuelvalo a intentar.'];
             }
-            $sql = "UPDATE sistemas_corporales SET nombre = :nombre, descripcion = :descripcion, id_creador = :id_creador 
+            $sql = "UPDATE sistemas_corporales 
+                    SET nombre = :nombre, descripcion = :descripcion
                     WHERE id_sistema_corporal = :id_sistema_corporal;";
-            $parametros = [':nombre' => $data['nombre'], ':descripcion' => $data['descripcion'], ':id_creador' => $_SESSION['id_usuario'], ':id_sistema_corporal' => $data['id_sistema_corporal']];
+            $parametros = [':nombre' => $data['nombre'], ':descripcion' => $data['descripcion'], ':id_sistema_corporal' => $data['id_sistema_corporal']];
             $this->conn->ejecutar($sql, $parametros);
+            return ['result' => 0, 'message' => 'Sistema corporal actualizado correctamente.'];
         } catch (Exception $e) {
-            die('(Modelo). Error al actualizar el sistema corporal: ' . $e->getMessage());
+            return ['result' => 1, 'error' => 'Error al actualizar el sistema corporal: ' . $e->getMessage()];
         }
     }
 
     public function show(int $id_sistema_corporal)
     {
         try {
-            $sql = "SELECT id_sistema_corporal, nombre, descripcion FROM sistemas_corporales
-                WHERE id_sistema_corporal = :id_sistema_corporal;";
+            $sql = "SELECT id_sistema_corporal, nombre, descripcion 
+                    FROM sistemas_corporales
+                    WHERE id_sistema_corporal = :id_sistema_corporal;";
             $parametros = [':id_sistema_corporal' => $id_sistema_corporal];
             $result = $this->conn->consultar($sql, $parametros);
-            return $result;
+            return ['result' => 0, 'data' => $result];
         } catch (Exception $e) {
-            die('(Modelo). Error al obtener el sistema corporal: ' . $e->getMessage());
+            return ['result' => 1, 'error' => 'Error al obtener el sistema corporal: ' . $e->getMessage()];
         }
     }
 
     public function delete(int $id_sistema_corporal)
     {
         try {
-            $sql = "DELETE FROM sistemas_corporales
-                WHERE id_sistema_corporal = :id_sistema_corporal;";
+            $sql = "DELETE 
+                    FROM sistemas_corporales
+                    WHERE id_sistema_corporal = :id_sistema_corporal;";
             $parametros = [':id_sistema_corporal' => $id_sistema_corporal];
             $result = $this->conn->consultar($sql, $parametros);
-            return $result;
+            return ['result' => 0, 'message' => 'Sistema corporal eliminado correctamente.'];
         } catch (Exception $e) {
-            die('(Modelo). Error al eliminar el sistema corporal: ' . $e->getMessage());
+            return ['result' => 1, 'error' => 'Error al eliminar el sistema corporal: ' . $e->getMessage()];
         }
     }
 }

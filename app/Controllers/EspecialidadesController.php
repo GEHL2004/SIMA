@@ -32,7 +32,6 @@ class EspecialidadesController
             PermisosHelper::mostrarErrorAcceso();
             return;
         }
-        
         $data = $this->especialidades->index();
         $dataJ = json_encode($data);
         $dataJ = json_encode($dataJ);
@@ -73,7 +72,6 @@ class EspecialidadesController
             PermisosHelper::mostrarErrorAcceso();
             return;
         }
-        
         $request['nombre'] = trim($request['nombre']);
         $request['descripcion'] = trim($request['descripcion']);
         $request['codigo'] = trim($request['codigo']);
@@ -83,7 +81,8 @@ class EspecialidadesController
         } else if ($bool['error'] == 2) {
             AlertasController::error('Código Duplicado', 'EL código de la especialidad ingresada ya se encuentra registrada, verifiquelo y vuelva a intentar.');
         } else {
-            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' El usuario registro una nueva especialidad llamada: ' . $request['nombre']]);
+            $data_nueva = $this->especialidades->show($bool['id_especialidad'])[0];
+            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' registro una nueva especialidad llamada: ' . $request['nombre'], 'entidad_afectada' => 'especialidades', 'valores_anteriores' => json_encode([]), 'valores_nuevos' => json_encode($data_nueva)]);
             AlertasController::success('Registro exitoso.');
         }
         header('Location: ' . $_ENV['BASE_PATH'] . '/especialidades');
@@ -98,7 +97,6 @@ class EspecialidadesController
             PermisosHelper::mostrarErrorAcceso();
             return;
         }
-        
         $categorias = $this->categorias->getAllCategorias();
         $tipos_practicas = $this->tipos_practicas->getAllTiposPracticas();
         $sistemas_corporales = $this->sistemas_corporales->getAllSistemasCorporales();
@@ -114,18 +112,18 @@ class EspecialidadesController
             PermisosHelper::mostrarErrorAcceso();
             return;
         }
-        
-        $data_antigua = $this->especialidades->show($request['id_especialidad']);
         $request['nombre'] = trim($request['nombre']);
         $request['descripcion'] = trim($request['descripcion']);
         $request['codigo'] = trim($request['codigo']);
+        $data_antigua = $this->especialidades->show($request['id_especialidad'])[0];
         $bool = $this->especialidades->update($request);
         if ($bool['error'] == 1) {
             AlertasController::error('Nombre Duplicado', 'EL nombre ingresado para actualizar la especialidad ya se encuentra registrado, verifiquelo y vuelva a intentar.');
         } else if ($bool['error'] == 2) {
             AlertasController::error('Código Duplicado', 'EL código ingresado para actualizar la especialidad ya se encuentra registrado, verifiquelo y vuelva a intentar.');
         } else {
-            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' El usuario actualizo la especialidad llamada: ' . $request['nombre']]);
+            $data_nueva = $this->especialidades->show($request['id_especialidad'])[0];
+            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' El usuario actualizo la especialidad llamada: ' . $request['nombre'], 'entidad_afectada' => 'especialidades', 'valores_anteriores' => json_encode($data_antigua), 'valores_nuevos' => json_encode($data_nueva)]);
             AlertasController::success('Actualización exitoso.');
         }
         header('Location: ' . $_ENV['BASE_PATH'] . '/especialidades');
@@ -149,13 +147,12 @@ class EspecialidadesController
             PermisosHelper::mostrarErrorAcceso();
             return;
         }
-        
-        $data = $this->especialidades->show($id_especialidad);
+        $data_antigua = $this->especialidades->show($id_especialidad)[0];
         $bool = $this->especialidades->delete($id_especialidad);
         if ($bool['error'] == 1) {
             AlertasController::error('ERROR', 'No se pudo eliminar esta especialidad.');
         } else {
-            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' El usuario eliminó la especialidad llamada: ' . $data[0]['nombre']]);
+            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' El usuario eliminó la especialidad llamada: ' . $data_antigua['nombre_E'], 'entidad_afectada' => 'especialidades', 'valores_anteriores' => json_encode($data_antigua), 'valores_nuevos' => json_encode([])]);
             AlertasController::success('Eliminación exitosa.');
         }
         header('Location: ' . $_ENV['BASE_PATH'] . '/especialidades-disable');
@@ -170,7 +167,6 @@ class EspecialidadesController
             PermisosHelper::mostrarErrorAcceso();
             return;
         }
-        
         $data = $this->especialidades->index_disable();
         $dataJ = json_encode($data);
         $dataJ = json_encode($dataJ);
@@ -185,13 +181,13 @@ class EspecialidadesController
             PermisosHelper::mostrarErrorAcceso();
             return;
         }
-        
-        $data = $this->especialidades->show($id_especialidad);
+        $data_antigua = $this->especialidades->show($id_especialidad)[0];
         $bool = $this->especialidades->disable($id_especialidad);
         if ($bool['error'] == 1) {
             AlertasController::error('ERROR', 'No se pudo deshabilitar esta especialidad.');
         } else {
-            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' El usuario deshabilito la especialidad llamada: ' . $data[0]['nombre_E']]);
+            $data_nueva = $this->especialidades->show($id_especialidad)[0];
+            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' El usuario deshabilito la especialidad llamada: ' . $data_antigua['nombre_E'], 'entidad_afectada' => 'especialidades', 'valores_anteriores' => json_encode($data_antigua), 'valores_nuevos' => json_encode($data_nueva)]);
             AlertasController::success('Deshabilitación exitosa.');
         }
         header('Location: ' . $_ENV['BASE_PATH'] . '/especialidades');
@@ -206,13 +202,14 @@ class EspecialidadesController
             PermisosHelper::mostrarErrorAcceso();
             return;
         }
-        
+        $data_antigua = $this->especialidades->show($id_especialidad)[0];
         $data = $this->especialidades->show($id_especialidad);
         $bool = $this->especialidades->enable($id_especialidad);
         if ($bool['error'] == 1) {
             AlertasController::error('ERROR', 'No se pudo habilitar esta especialidad.');
         } else {
-            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' El usuario habilito la especialidad llamada: ' . $data[0]['nombre_E']]);
+            $data_nueva = $this->especialidades->show($id_especialidad)[0];
+            $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' El usuario habilito la especialidad llamada: ' . $data_antigua['nombre_E'], 'entidad_afectada' => 'especialidades', 'valores_anteriores' => json_encode($data_antigua), 'valores_nuevos' => json_encode($data_nueva)]);
             AlertasController::success('Habilitación exitosa.');
         }
         header('Location: ' . $_ENV['BASE_PATH'] . '/especialidades-disable');

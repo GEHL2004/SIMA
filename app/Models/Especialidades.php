@@ -17,7 +17,11 @@ class Especialidades
 
     public function index()
     {
-        $sql = "SELECT E.id_especialidad, E.nombre, E.codigo, E.activa, (SELECT COUNT(*) FROM medicos M INNER JOIN medicos_especialidades AS ME ON ME.id_medico = M.id_medico WHERE ME.id_especialidad = E.id_especialidad) AS conteo_de_medicos
+        $sql = "SELECT E.id_especialidad, E.nombre, E.codigo, E.activa, 
+                    (SELECT COUNT(*) 
+                        FROM medicos M 
+                        INNER JOIN medicos_especialidades AS ME ON ME.id_medico = M.id_medico 
+                        WHERE ME.id_especialidad = E.id_especialidad) AS conteo_de_medicos
                 FROM especialidades E
                 WHERE activa = TRUE;";
         $parametros = [];
@@ -70,9 +74,9 @@ class Especialidades
             if (!empty($return)) {
                 return ['error' => 2, 'id_especialidad' => null];
             }
-            $sql = "INSERT INTO especialidades(nombre, codigo, id_categoria_especialidad, id_tipo_practica, id_sistema_corporal, descripcion, id_creador)
-                    VALUES (:nombre, :codigo, :id_categoria_especialidad, :id_tipo_practica, :id_sistema_corporal, :descripcion, :id_creador);";
-            $parametros = [':nombre' => $data['nombre'], ':codigo' => $data['codigo'], ':id_categoria_especialidad' => $data['categoria'], ':id_tipo_practica' => $data['tipo_practica'], ':id_sistema_corporal' => $data['sistema_corporal'], ':descripcion' => $data['descripcion'], ':id_creador' => $_SESSION['id_usuario']];
+            $sql = "INSERT INTO especialidades(nombre, codigo, id_categoria_especialidad, id_tipo_practica, id_sistema_corporal, descripcion)
+                    VALUES (:nombre, :codigo, :id_categoria_especialidad, :id_tipo_practica, :id_sistema_corporal, :descripcion);";
+            $parametros = [':nombre' => $data['nombre'], ':codigo' => $data['codigo'], ':id_categoria_especialidad' => $data['categoria'], ':id_tipo_practica' => $data['tipo_practica'], ':id_sistema_corporal' => $data['sistema_corporal'], ':descripcion' => $data['descripcion']];
             $return = $this->conn->ejecutar($sql, $parametros);
             return ['error' => 0, 'id_especialidad' => $return];
         } catch (Exception $e) {
@@ -95,11 +99,11 @@ class Especialidades
             if (!empty($return)) {
                 return ['error' => 2, 'id_especialidad' => null];
             }
-            $sql = "UPDATE especialidades SET nombre = :nombre, codigo = :codigo, id_categoria_especialidad = :id_categoria_especialidad, id_tipo_practica = :id_tipo_practica, id_sistema_corporal = :id_sistema_corporal, descripcion = :descripcion, id_creador = :id_creador
+            $sql = "UPDATE especialidades SET nombre = :nombre, codigo = :codigo, id_categoria_especialidad = :id_categoria_especialidad, id_tipo_practica = :id_tipo_practica, id_sistema_corporal = :id_sistema_corporal, descripcion = :descripcion
                     WHERE id_especialidad = :id_especialidad;";
-            $parametros = [':nombre' => $data['nombre'], ':codigo' => $data['codigo'], ':id_categoria_especialidad' => $data['categoria'], ':id_tipo_practica' => $data['tipo_practica'], ':id_sistema_corporal' => $data['sistema_corporal'], ':descripcion' => $data['descripcion'], ':id_creador' => $_SESSION['id_usuario'], ':id_especialidad' => $data['id_especialidad']];
+            $parametros = [':nombre' => $data['nombre'], ':codigo' => $data['codigo'], ':id_categoria_especialidad' => $data['categoria'], ':id_tipo_practica' => $data['tipo_practica'], ':id_sistema_corporal' => $data['sistema_corporal'], ':descripcion' => $data['descripcion'], ':id_especialidad' => $data['id_especialidad']];
             $return = $this->conn->ejecutar($sql, $parametros);
-            return ['error' => 0, 'id_especialidad' => $return];
+            return ['error' => 0, 'id_especialidad' => $data['id_especialidad']];
         } catch (Exception $e) {
             die('(Modelo). Error al actualizar la especialidad: ' . $e->getMessage());
         }
@@ -108,7 +112,7 @@ class Especialidades
     public function show(int $id_especialidad)
     {
         try {
-            $sql = "SELECT E.id_especialidad, E.nombre AS nombre_E, E.codigo, CE.id_categoria_especialidad, CE.nombre AS nombre_CE, TP.id_tipo_practica, TP.nombre AS nombre_TP, SC.id_sistema_corporal, SC.nombre AS nombre_SC, E.descripcion, E.activa, E.id_creador, E.creado_el
+            $sql = "SELECT E.id_especialidad, E.nombre AS nombre_E, E.codigo, CE.id_categoria_especialidad, CE.nombre AS nombre_CE, TP.id_tipo_practica, TP.nombre AS nombre_TP, SC.id_sistema_corporal, SC.nombre AS nombre_SC, E.descripcion, E.activa, E.creado_el, E.actualizado_el
                     FROM especialidades E
                     INNER JOIN categorias_especialidades AS CE ON CE.id_categoria_especialidad = E.id_categoria_especialidad
                     INNER JOIN tipos_practica AS TP ON TP.id_tipo_practica = E.id_tipo_practica

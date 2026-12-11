@@ -47,7 +47,7 @@ class AuthController
                         $_SESSION["id_usuario"] = $valor['id_usuario'];
                         $_SESSION["estado"] = $valor['estado'];
                     }
-                    $this->auditoria->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'Inicio Sesión']);
+                    $this->auditoria->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'Inicio Sesión', 'entidad_afectada' => 'usuarios', 'valores_anteriores' => json_encode([]), 'valores_nuevos' => json_encode([])]);
                     // set_time_limit(30);
                     header("location: /SIMA/home");
                 } else {
@@ -101,7 +101,7 @@ class AuthController
     public function logout()
     {
         set_time_limit(120);
-        $this->auditoria->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'Cerro Sesión']);
+        $this->auditoria->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'Cerro Sesión', 'entidad_afectada' => 'usuarios', 'valores_anteriores' => json_encode([]), 'valores_nuevos' => json_encode([])]);
         session_destroy();
         set_time_limit(30);
         header("location: /SIMA/login");

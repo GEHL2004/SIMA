@@ -104,6 +104,10 @@ $usuario_creador = $datos['usuario_creador'] ?? [];
                     <td><?php echo htmlspecialchars($medico['cedula']); ?></td>
                 </tr>
                 <tr>
+                    <th>RIF:</th>
+                    <td><?php echo !empty($medico['rif']) ? htmlspecialchars($medico['rif']) : '- NO INGRESADO -'; ?></td>
+                </tr>
+                <tr>
                     <th>Número de Colegio:</th>
                     <td><?php echo htmlspecialchars($medico['numero_colegio']); ?></td>
                 </tr>
@@ -162,7 +166,7 @@ $usuario_creador = $datos['usuario_creador'] ?? [];
             </tr>
             <tr>
                 <th>Correo Electrónico:</th>
-                <td><?php echo htmlspecialchars($medico['correo']); ?></td>
+                <td><?php echo !empty($medico['correo']) ? htmlspecialchars($medico['correo']) : '- NO INGRESADO -'; ?></td>
             </tr>
             <tr>
                 <th>Municipio:</th>
@@ -222,7 +226,15 @@ $usuario_creador = $datos['usuario_creador'] ?? [];
         <table class="table table-bordered">
             <tr>
                 <th>Numero de IMPRE:</th>
-                <td><?php echo htmlspecialchars($medico['impre']); ?></td>
+                <td><?php echo !empty($medico['impre']) ? htmlspecialchars($medico['impre']) : '- NO INGRESADO -'; ?></td>
+            </tr>
+            <tr>
+                <th>Número de MIC:</th>
+                <td><?php echo !empty($medico['numero_mic']) ? htmlspecialchars($medico['numero_mic']) : '- NO INGRESADO -'; ?></td>
+            </tr>
+            <tr>
+                <th>Número de MCM:</th>
+                <td><?php echo !empty($medico['numero_mcm']) ? htmlspecialchars($medico['numero_mcm']) : '- NO INGRESADO -'; ?></td>
             </tr>
             <tr>
                 <th>Matrícula del Ministerio:</th>
@@ -404,6 +416,12 @@ $usuario_creador = $datos['usuario_creador'] ?? [];
         <h5 class="mb-0"><i class="fas fa-file-alt me-2"></i>DOCUMENTOS REGISTRADOS</h5>
     </div>
     <div class="card-body">
+        <table class="table table-bordered w-auto mb-3">
+            <tr>
+                <th width="40%">Número de Expediente:</th>
+                <td><?php echo !empty($medico['numero_expediente']) ? htmlspecialchars($medico['numero_expediente']) : '- NO INGRESADO -'; ?></td>
+            </tr>
+        </table>
         <?php if (!empty($documentos_medico)): ?>
             <div class="table-responsive">
                 <table class="table table-bordered">

@@ -28,7 +28,8 @@ class MedicosCursos
         }
     }
 
-    public function update(int $id_medico, array $data) {
+    public function update(int $id_medico, array $data)
+    {
         self::delete($id_medico);
         foreach ($data as $curso) {
             $this->store(['id_medico' => $id_medico, 'nombre' => $curso['nombre'], 'universidad_obtenido' => $curso['universidad_obtenido'], 'fecha_obtencion' => $curso['fecha_obtencion']]);
@@ -46,7 +47,18 @@ class MedicosCursos
         return $result;
     }
 
-    public function delete(int $id_medico) {
+    public function show_curso(int $id_medico_curso)
+    {
+        $sql = "SELECT MC.id_medico_curso AS id_curso, MC.id_medico, MC.nombre_curso AS nombre, MC.universidad_obtenido, MC.fecha_obtencion
+                FROM medicos_cursos MC
+                WHERE MC.id_medico_curso = :id_medico_curso;";
+        $parametros = [':id_medico_curso' => $id_medico_curso];
+        $result = $this->conn->consultar($sql, $parametros);
+        return $result;
+    }
+
+    public function delete(int $id_medico)
+    {
         try {
             $sql = "DELETE FROM medicos_cursos WHERE id_medico = :id_medico;";
             $parametros = [':id_medico' => $id_medico];

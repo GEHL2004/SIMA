@@ -192,7 +192,7 @@ class DocumentosController
             if (empty($parte)) continue;
 
             // Sanitizar caracteres no permitidos en nombres de directorio
-            $parteSanitizada = preg_replace('/[^\w\-\.]/', '_', $parte);
+            $parteSanitizada = preg_replace('/[^\p{L}\p{N}_\-\.]/u', '_', $parte);
 
             // Evitar nombres vacíos después de sanitizar
             if (!empty($parteSanitizada)) {
@@ -231,7 +231,7 @@ class DocumentosController
      */
     private function validarArchivo(array $file): void
     {
-        $MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB para documentos
+        $MAX_FILE_SIZE = 39 * 1024 * 1024; // 39MB para documentos
         if (!isset($file['error']) || $file['error'] !== UPLOAD_ERR_OK) {
             throw new \Exception($this->obtenerMensajeErrorSubida($file['error'] ?? UPLOAD_ERR_NO_FILE));
         }
@@ -241,7 +241,7 @@ class DocumentosController
         }
 
         if ($file['size'] > $MAX_FILE_SIZE) {
-            throw new \Exception('El archivo excede el tamaño máximo permitido de 50MB');
+            throw new \Exception('El archivo excede el tamaño máximo permitido de 39MB');
         }
 
         if ($file['size'] === 0) {

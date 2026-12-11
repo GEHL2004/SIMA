@@ -287,6 +287,28 @@
                                 </div>
 
                                 <div class="col-lg-6">
+                                    <label for="numero_mic" class="form-label">Número de MIC</label>
+                                    <input type="text" class="form-control" id="numero_mic" name="numero_mic" pattern="[A-Za-z0-9\-]+" value="<?php echo htmlspecialchars($medico['numero_mic'] ?? ''); ?>">
+                                    <div class="invalid-feedback">
+                                        Formato inválido. Solo letras, números y guiones (-).
+                                    </div>
+                                    <div class="form-text-help">
+                                        Campo opcional (solo letras, números y guiones)
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-6">
+                                    <label for="numero_mcm" class="form-label">Número de MCM</label>
+                                    <input type="text" class="form-control" id="numero_mcm" name="numero_mcm" pattern="[A-Za-z0-9\-]+" value="<?php echo htmlspecialchars($medico['numero_mcm'] ?? ''); ?>">
+                                    <div class="invalid-feedback">
+                                        Formato inválido. Solo letras, números y guiones (-).
+                                    </div>
+                                    <div class="form-text-help">
+                                        Campo opcional (solo letras, números y guiones)
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-6">
                                     <label for="matricula_ministerio" class="form-label">Matrícula del Ministerio <span class="required-asterisk">*</span></label>
                                     <input type="number" class="form-control" id="matricula_ministerio" name="matricula_ministerio" value="<?php echo htmlspecialchars($medico['matricula_ministerio'] ?? ''); ?>" required>
                                     <div class="invalid-feedback">
@@ -370,7 +392,7 @@
                             </div>
 
                             <!-- AÑADIR: Sección para Cursos (como en el registro) -->
-                            <?php 
+                            <?php
                             // Asegurarse de que $cursos_medico esté definido
                             $cursos_medico = $cursos_medico ?? [];
                             ?>
@@ -392,7 +414,7 @@
                             </div>
 
                             <!-- AÑADIR: Sección para Diplomados (como en el registro) -->
-                            <?php 
+                            <?php
                             // Asegurarse de que $diplomados_medico esté definido
                             $diplomados_medico = $diplomados_medico ?? [];
                             ?>
@@ -420,10 +442,10 @@
                                     <div class="col-lg-12">
                                         <label for="deportes" class="form-label">Seleccionar Deportes</label>
                                         <select class="form-select" id="deportes" name="deportes[]" multiple size="4">
-                                            <?php 
+                                            <?php
                                             // Asegurarse de que $deportes_medico esté definido (IDs de deportes del médico)
                                             $deportes_medico_ids = $deportes_medico ?? [];
-                                            foreach ($deportes as $deporte) { 
+                                            foreach ($deportes as $deporte) {
                                                 $selected = in_array($deporte['id_deporte'], $deportes_medico_ids) ? 'selected' : '';
                                             ?>
                                                 <option value="<?php echo $deporte['id_deporte']; ?>" <?php echo $selected; ?>>
@@ -493,6 +515,16 @@
                                             <h5 class="mb-0">Nuevos Documentos</h5>
                                         </div>
                                         <div class="card-body">
+                                            <div class="mb-3">
+                                                <label for="numero_expediente" class="form-label">Número de Expediente</label>
+                                                <input type="text" class="form-control" id="numero_expediente" name="numero_expediente" maxlength="30" pattern="\d*" value="<?php echo htmlspecialchars($medico['numero_expediente'] ?? ''); ?>">
+                                                <div class="invalid-feedback">
+                                                    El número de expediente debe contener solo números (máximo 30 dígitos).
+                                                </div>
+                                                <div class="form-text-help">
+                                                    Campo opcional, solo números (máximo 30 caracteres)
+                                                </div>
+                                            </div>
                                             <div class="mb-3">
                                                 <label class="form-label">Agregar nuevos documentos:</label>
                                                 <input type="file" class="form-control" id="nuevos_documentos" name="nuevos_documentos[]" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple>

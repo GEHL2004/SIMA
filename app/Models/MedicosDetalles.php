@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\config\Conexion;
 use Exception;
+use PDOException;
 
 class MedicosDetalles
 {
@@ -20,9 +21,9 @@ class MedicosDetalles
     public function store(array $data)
     {
         try {
-            $sql = "INSERT INTO medicos_detalles(id_medico, fecha_nacimiento, lugar_nacimiento, tipo_sangre, universidad_graduado, fecha_egreso_universidad, fecha_incripcion, matricula_ministerio, lugar_de_trabajo, estado)
-                    VALUES(:id_medico, :fecha_nacimiento, :lugar_nacimiento, :tipo_sangre, :universidad_graduado, :fecha_egreso_universidad, :fecha_incripcion, :matricula_ministerio, :lugar_de_trabajo, :estado);";
-            $parametros = [':id_medico' => $data['id_medico'], ':fecha_nacimiento' => $data['fecha_nacimiento'], ':lugar_nacimiento' => $data['lugar_nacimiento'], ':tipo_sangre' => $data['tipo_sangre'], ':universidad_graduado' => $data['universidad_graduado'], ':fecha_egreso_universidad' => $data['fecha_egreso_universidad'], ':fecha_incripcion' => $data['fecha_incripcion'], ':matricula_ministerio' => $data['matricula_ministerio'], ':lugar_de_trabajo' => $data['lugar_de_trabajo'], ':estado' => $data['estado']];
+            $sql = "INSERT INTO medicos_detalles(id_medico, fecha_nacimiento, lugar_nacimiento, tipo_sangre, universidad_graduado, fecha_egreso_universidad, fecha_incripcion, matricula_ministerio, lugar_de_trabajo, numero_expediente, estado_expediente, estado)
+                    VALUES(:id_medico, :fecha_nacimiento, :lugar_nacimiento, :tipo_sangre, :universidad_graduado, :fecha_egreso_universidad, :fecha_incripcion, :matricula_ministerio, :lugar_de_trabajo, :numero_expediente, :estado_expediente, :estado);";
+            $parametros = [':id_medico' => $data['id_medico'], ':fecha_nacimiento' => $data['fecha_nacimiento'], ':lugar_nacimiento' => $data['lugar_nacimiento'], ':tipo_sangre' => $data['tipo_sangre'], ':universidad_graduado' => $data['universidad_graduado'], ':fecha_egreso_universidad' => $data['fecha_egreso_universidad'], ':fecha_incripcion' => $data['fecha_incripcion'], ':matricula_ministerio' => $data['matricula_ministerio'], ':lugar_de_trabajo' => $data['lugar_de_trabajo'], ':numero_expediente' => $data['numero_expediente'], ':estado' => $data['estado'], ':estado_expediente' => $data['estado_expediente']];
             $id_medico_detalles = $this->conn->ejecutar($sql, $parametros);
             return ['error' => 0, 'id_medico_detalles' => $id_medico_detalles];
         } catch (Exception $e) {
@@ -33,14 +34,23 @@ class MedicosDetalles
     public function update(array $data)
     {
         try {
-            $sql = "UPDATE medicos_detalles SET  fecha_nacimiento = :fecha_nacimiento, lugar_nacimiento = :lugar_nacimiento, tipo_sangre = :tipo_sangre, universidad_graduado = :universidad_graduado, fecha_egreso_universidad = :fecha_egreso_universidad, fecha_incripcion = :fecha_incripcion, matricula_ministerio = :matricula_ministerio, lugar_de_trabajo = :lugar_de_trabajo, estado = :estado
+            $sql = "UPDATE medicos_detalles SET  fecha_nacimiento = :fecha_nacimiento, lugar_nacimiento = :lugar_nacimiento, tipo_sangre = :tipo_sangre, universidad_graduado = :universidad_graduado, fecha_egreso_universidad = :fecha_egreso_universidad, fecha_incripcion = :fecha_incripcion, matricula_ministerio = :matricula_ministerio, lugar_de_trabajo = :lugar_de_trabajo, numero_expediente = :numero_expediente, estado = :estado
                     WHERE id_medico = :id_medico;";
-            $parametros = [':id_medico' => $data['id_medico'], ':fecha_nacimiento' => $data['fecha_nacimiento'], ':lugar_nacimiento' => $data['lugar_nacimiento'], ':tipo_sangre' => $data['tipo_sangre'], ':universidad_graduado' => $data['universidad_graduado'], ':fecha_egreso_universidad' => $data['fecha_egreso_universidad'], ':fecha_incripcion' => $data['fecha_incripcion'], ':matricula_ministerio' => $data['matricula_ministerio'], ':lugar_de_trabajo' => $data['lugar_de_trabajo'], ':estado' => $data['estado']];
+            $parametros = [':id_medico' => $data['id_medico'], ':fecha_nacimiento' => $data['fecha_nacimiento'], ':lugar_nacimiento' => $data['lugar_nacimiento'], ':tipo_sangre' => $data['tipo_sangre'], ':universidad_graduado' => $data['universidad_graduado'], ':fecha_egreso_universidad' => $data['fecha_egreso_universidad'], ':fecha_incripcion' => $data['fecha_incripcion'], ':matricula_ministerio' => $data['matricula_ministerio'], ':lugar_de_trabajo' => $data['lugar_de_trabajo'], ':numero_expediente' => $data['numero_expediente'], ':estado' => $data['estado']];
             $id_medico_detalles = $this->conn->ejecutar($sql, $parametros);
             return ['error' => 0, 'id_medico_detalles' => $id_medico_detalles];
         } catch (Exception $e) {
             return ['error' => 1, 'result' => $e->getMessage()];
         }
+    }
+
+    public function show(int $id_medico){
+        $sql = "SELECT *
+                FROM medicos_detalles
+                WHERE id_medico = :id_medico";
+        $parametros = [':id_medico' => $id_medico];
+        $result = $this->conn->consultar($sql, $parametros);
+        return $result;
     }
 
     public function changeStatus(int $id_medico, int $estado)

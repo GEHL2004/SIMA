@@ -47,6 +47,17 @@ class MedicosDeportes
         return $result;
     }
 
+    public function show_deporte(int $id_medico_deporte)
+    {
+        $sql = "SELECT MD.id_medico_deporte, MD.id_deporte, MD.id_medico, D.nombre
+                FROM medicos_deportes MD
+                INNER JOIN deportes AS D ON D.id_deporte = MD.id_deporte
+                WHERE MD.id_medico_deporte = :id_medico_deporte;";
+        $parametros = [':id_medico_deporte' => $id_medico_deporte];
+        $result = $this->conn->consultar($sql, $parametros);
+        return $result;
+    }
+
     public function delete(int $id_medico) {
         try {
             $sql = "DELETE FROM medicos_deportes WHERE id_medico = :id_medico;";

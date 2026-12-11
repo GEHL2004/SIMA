@@ -88,7 +88,7 @@ $puedeEliminar = PermisosHelper::tienePermiso(PermisosHelper::MODULO_TIPOS_PRACT
 
             <div class="modal fade" id="ModalActualizacion" tabindex="-1" aria-labelledby="ModalActualizacionLabel" aria-hidden="true">
                 <form action="/SIMA/tipos-practicas-update" method="POST" id="form-update">
-                    <input type="text" name="id_tipo_practica" id="id_tipo_practica">
+                    <input type="text" name="id_tipo_practica" id="id_tipo_practica" hidden>
                     <div class="modal-dialog">
                         <div class="modal-content">
                             <div class="modal-header">

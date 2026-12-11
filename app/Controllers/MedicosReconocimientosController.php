@@ -32,7 +32,7 @@ class MedicosReconocimientosController
         require_once 'public/views/medicos_reconocimientos/index.php';
     }
 
-    public function getDataMedico($id_medico)
+    public function getDataMedico(int $id_medico)
     {
         $data = $this->medicos_reconocimientos_modelo->getDataMedico($id_medico);
         foreach ($data as $i => $valor) {
@@ -43,32 +43,42 @@ class MedicosReconocimientosController
         echo json_encode($data);
     }
 
-    public function store($id_medico): void
+    public function store(int $id_medico, string $nombreMedico): void
     {
         $data = [];
+        $tipo_reconocimiento = "";
         for ($i = 1; $i < 5; $i++) {
-            $data[] = [
+            $data = [
                 'id_medico' => $id_medico,
                 'tipo_reconocimiento' => $i,
                 'fecha_de_entrega' => null
             ];
+            $this->medicos_reconocimientos_modelo->store($data);
         }
-        foreach ($data as $reconocimiento) {
-            $this->medicos_reconocimientos_modelo->store($reconocimiento);
-        }
+        $data_nueva = $this->medicos_reconocimientos_modelo->show($id_medico);
+        $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => 'El usuario ' . $_SESSION["nombres_apellidos"] . ' le registró al médico ' . $nombreMedico . ', los 4 tipos de reconocimientos medicos por años de servicio.', 'entidad_afectada' => 'medicos_reconocimientos', 'valores_anteriores' => json_encode([]), 'valores_nuevos' => json_encode($data_nueva)]);
     }
 
-    public function update(array $request){
+    public function update(array $request)
+    {
         $dataMedico = $this->medicos->show($request['id_medico']);
         $nombre_apellidos = str_replace('_', ' ', $dataMedico['nombres'] . " " . $dataMedico['apellidos']);
         $mensaje = "El usuario " . $_SESSION["nombre_apellido"] . " actualizó los reconocimientos del médico " . $nombre_apellidos . " con ID " . $request['id_medico'] . ". Perteneciente de la cédula " . $dataMedico['cedula'] . ".";
-        foreach ($request['reconocimientos'] AS $i => $valor) {
+        $data_antigua = $this->medicos_reconocimientos_modelo->show($request['id_medico']);
+        foreach ($request['reconocimientos'] as $i => $valor) {
             $this->medicos_reconocimientos_modelo->update($valor);
         }
-        $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => $mensaje]);
+        $data_nueva = $this->medicos_reconocimientos_modelo->show($request['id_medico']);
+        $this->audi->store(['ID' => $_SESSION["id_usuario"], 'accion' => $mensaje, 'entidad_afectada' => 'medicos_reconocimientos', 'valores_anteriores' => json_encode($data_antigua), 'valores_nuevos' => json_encode($data_nueva)]);
         AlertasController::success("Reconocimientos actualizados exitosamente");
         header("Location: " . $_ENV['BASE_PATH'] . "/medicos-reconocimientos");
         die();
+    }
+
+    public function show(int $id_medico_reconocimiento)
+    {
+        $result = $this->medicos_reconocimientos_modelo->show($id_medico_reconocimiento);
+        return $result;
     }
 
     public function delete($id_medico_reconocimiento)

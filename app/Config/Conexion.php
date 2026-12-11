@@ -50,7 +50,7 @@ class Conexion
         }
     }
 
-    public function ejecutar($sql, array $parametros = [])
+    public function ejecutar(string $sql, array $parametros = [])
     {
         $sentencia = $this->conexion->prepare($sql);
         foreach ($parametros as $indice => $valor) {
@@ -61,7 +61,7 @@ class Conexion
         return $ultimo_id_insertado;
     }
 
-    public function consultar($sql, array $parametros = [])
+    public function consultar(string $sql, array $parametros = [])
     {
         $sentencia = $this->conexion->prepare($sql);
         foreach ($parametros as $indice => $valor) {

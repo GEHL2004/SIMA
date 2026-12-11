@@ -11,8 +11,6 @@ use App\Models\SubEspecialidades;
 class HomeController
 {
 
-
-
     public function __construct() {}
 
     public function index()

@@ -1,10 +1,10 @@
 <!-- Footer Section Start -->
 <footer class="footer">
-    <div class="footer-body">
+    <div class="footer-body" style="justify-content: center;">
         <div class="right-panel">
             © <script>
                 document.write(new Date().getFullYear())
-            </script> Colegio de Medicos de Aragua (CMA).
+            </script> Sistema Integral de Medicos de Aragua | Colegio de Medicos del Estado Aragua (CMA).
             <!-- Sistema Integral de Médicos de Aragua (SIMA). -->
         </div>
     </div>

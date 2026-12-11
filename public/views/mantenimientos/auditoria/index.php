@@ -45,6 +45,7 @@
                                 <th width="10%" class="text-center bg-body-tertiary">Hora</th>
                                 <th width="13%" class="text-center bg-body-tertiary">Usuario</th>
                                 <th class="text-center bg-body-tertiary">Acción</th>
+                                <th width="10%" class="text-center bg-body-tertiary">Detalles</th>
                             </tr>
                         </thead>
                     </table>
@@ -56,58 +57,32 @@
     </div>
 </div>
 
+<!-- Modales de detalle -->
+<?php foreach($data AS $valor) { ?>
+<div class="modal fade" id="<?php echo $valor['nombreModal']; ?>" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title-detalle">Detalle de Cambio #<?php echo $valor['id_auditoria']; ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" id="btnCerrarModal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="entidad-text"><strong>Entidad: </strong><?php echo $valor['entidad_afectada']; ?></p>
+                <p class="lh-lg" id="accion-text"><strong>Acción: </strong><?php echo $valor['accion']; ?></p>
+                <p id="fecha-text"><strong>Fecha: </strong><?php echo $valor['fecha'] = DateTime::createFromFormat('Y-m-d', $valor['fecha'])->format('d-m-Y');; ?></p>
+                <p id="hora-text"><strong>Hora: </strong><?php echo $valor['hora'] = DateTime::createFromFormat('H:i:s', $valor['hora'])->format('h:i:s A');; ?></p>
+                <h6 class="text-danger"><i class="fa-regular fa-circle-left me-2"></i>Datos Anteriores</h6>
+                <pre class="bg-light p-3 mt-3 rounded"><code id="valores-anteriores"></code><?php echo strval(json_encode(json_decode($valor['valores_anteriores'], true), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));?></pre>
+                <h6 class="text-success"><i class="fa-regular fa-circle-right me-2"></i>Datos Nuevos</h6>
+                <pre class="bg-light p-3 mt-3 rounded"><code id="valores-nuevos"></code><?php echo strval(json_encode(json_decode($valor['valores_nuevos'], true), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)); ?></pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?php } ?>
+
 <?php require_once "./public/views/layouts/footer.php"; ?>
 
+<script src="<?php echo $_ENV['APP_URL'] . $_ENV['BASE_PATH'] . $_ENV['APP_PUBLIC']; ?>/assets/js/index-auditoria.js"></script>
 <script src="<?php echo $_ENV['APP_URL'] . $_ENV['BASE_PATH'] . $_ENV['APP_PUBLIC']; ?>/assets/js/filtrosAuditoria.js"></script>
-
-<script>
-    fetch(`/SIMA/auditoria-filtrar-general`)
-        .then(response => response.json())
-        .then(data => {
-            // console.log(data);
-            let dataD = JSON.parse(data);
-            // console.log(dataD);
-            let i = 0;
-            dataD.forEach(element => {
-                dataD[i]['contador'] = (i + 1);
-                i++;
-            });
-            const datos = {
-                'id_tabla': '#tabla',
-                'data': dataD,
-                'columns': [{
-                        'data': 'contador',
-                        'title': '#',
-                        'className': 'text-center'
-                    },
-                    {
-                        'data': 'fecha',
-                        'title': 'Fecha',
-                        'className': 'text-center'
-                    },
-                    {
-                        'data': 'hora',
-                        'title': 'Hora',
-                        'className': 'text-center'
-                    },
-                    {
-                        'data': 'nombre_user',
-                        'title': 'Usuario',
-                        'className': 'text-center'
-                    },
-                    {
-                        'data': 'accion',
-                        'title': 'Acción',
-                        'className': 'justify-description td-datatable'
-                    }
-                ]
-            };
-
-            // console.log(datos);
-
-            cargar_tabla(datos);
-        })
-        .catch(error => {
-            console.error(error);
-        });
-</script>

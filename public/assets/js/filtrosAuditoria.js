@@ -25,7 +25,7 @@ function filtrado_general() {
         })
         .then((data) => {
             let dataD = JSON.parse(data);
-            console.log(dataD);
+            // console.log(dataD);
             let table = $("#tabla").DataTable();
             table.clear().draw();
             table.rows.add(dataD).draw();
@@ -45,7 +45,7 @@ function campos_filtrado_usuarios() {
         })
         .then((data) => {
             dataDECODE = JSON.parse(data);
-            console.log(data);
+            // console.log(data);
             let select = `<div>
                     </div>
                     <div class="col-6">
@@ -54,7 +54,7 @@ function campos_filtrado_usuarios() {
                             <select class="form-select bg-body-secondary" id="filtrado_usuarios" onchange="filtrado_usuarios();">
                                 <option value="0" selected>- Todos los usuarios -</option>`;
             for (let i in dataDECODE) {
-                console.log(dataDECODE);
+                // console.log(dataDECODE);
                 select += `<option value="${dataDECODE[i].id_usuario}">${dataDECODE[i].nombre_user}</option>`;
             }
             select += `</select>
@@ -69,7 +69,7 @@ function campos_filtrado_usuarios() {
 function filtrado_usuarios() {
     let id_usuario = document.getElementById("filtrado_usuarios").value;
     const tabla = document.getElementById("tabla");
-    console.log(id_usuario);
+    // console.log(id_usuario);
     fetch(`/SIMA/auditoria-filtrar-usuario/${id_usuario}`, {
         method: "GET",
         headers: {
@@ -81,7 +81,7 @@ function filtrado_usuarios() {
         })
         .then((data) => {
             let dataD = JSON.parse(data);
-            console.log(dataD);
+            // console.log(dataD);
             let table = $("#tabla").DataTable();
             table.clear().draw();
             table.rows.add(dataD).draw();
@@ -123,7 +123,7 @@ function filtrado_rango_fechas() {
             "La fecha de inicio no puede ser posterior a la fecha final."
         );
     } else {
-        console.log(fecha_inicio + "_" + fecha_fin);
+        // console.log(fecha_inicio + "_" + fecha_fin);
         fetch(
             `/SIMA/auditoria-filtrar-fechas/${
                 fecha_inicio + "_" + fecha_fin
@@ -140,7 +140,7 @@ function filtrado_rango_fechas() {
             })
             .then((data) => {
                 let dataD = JSON.parse(data);
-                console.log(dataD);
+                // console.log(dataD);
                 let table = $("#tabla").DataTable();
                 table.clear().draw();
                 table.rows.add(dataD).draw();

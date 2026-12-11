@@ -41,6 +41,17 @@ class MedicosDocumentos
         return $result;
     }
 
+    public function show_documento(int $id_documento)
+    {
+        $sql = "SELECT DM.id_documento, DM.id_medico, DM.nombre_documento_original AS 'nombre_documento', DM.nombre_documento_directorio AS 'ruta_archivo' 
+                FROM documentos_medicos DM
+                INNER JOIN medicos AS M ON M.id_medico = DM.id_medico 
+                WHERE DM.id_documento = :id_documento;";
+        $parametros = [':id_documento' => $id_documento];
+        $result = $this->conn->consultar($sql, $parametros);
+        return $result;
+    }
+
     public function buscar_nombre_en_directorio(int $id_documento)
     {
         $sql = "SELECT nombre_documento_directorio FROM documentos_medicos WHERE id_documento = :id_documento;";

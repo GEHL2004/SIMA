@@ -46,6 +46,16 @@ class MedicosDiplomados
         return $result;
     }
 
+    public function show_diplomado(int $id_medico_diplomado)
+    {
+        $sql = "SELECT MD.id_medico_diplomado AS id_diplomado, MD.id_medico, MD.nombre_diplomado AS nombre, MD.universidad_obtenido, MD.fecha_obtencion
+                FROM medicos_diplomados MD
+                WHERE MD.id_medico_diplomado = :id_medico_diplomado;";
+        $parametros = [':id_medico_diplomado' => $id_medico_diplomado];
+        $result = $this->conn->consultar($sql, $parametros);
+        return $result;
+    }
+
     public function delete(int $id_medico) {
         try {
             $sql = "DELETE FROM medicos_diplomados WHERE id_medico = :id_medico;";

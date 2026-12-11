@@ -224,6 +224,28 @@
                                 </div>
 
                                 <div class="col-lg-6">
+                                    <label for="numero_mic" class="form-label">Número de MIC</label>
+                                    <input type="text" class="form-control" id="numero_mic" name="numero_mic" pattern="[A-Za-z0-9\-]+">
+                                    <div class="invalid-feedback">
+                                        Formato inválido. Solo letras, números y guiones (-).
+                                    </div>
+                                    <div class="form-text-help">
+                                        Campo opcional (solo letras, números y guiones)
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-6">
+                                    <label for="numero_mcm" class="form-label">Número de MCM</label>
+                                    <input type="text" class="form-control" id="numero_mcm" name="numero_mcm" pattern="[A-Za-z0-9\-]+">
+                                    <div class="invalid-feedback">
+                                        Formato inválido. Solo letras, números y guiones (-).
+                                    </div>
+                                    <div class="form-text-help">
+                                        Campo opcional (solo letras, números y guiones)
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-6">
                                     <label for="matricula_ministerio" class="form-label">Matrícula del Ministerio <span class="required-asterisk">*</span></label>
                                     <input type="number" class="form-control" id="matricula_ministerio" name="matricula_ministerio" required>
                                     <div class="invalid-feedback">
@@ -405,6 +427,17 @@
                                             <h5 class="mb-0">Documentos del Médico</h5>
                                         </div>
                                         <div class="card-body">
+                                            <div class="mb-3">
+                                                <label for="numero_expediente" class="form-label">Número de Expediente</label>
+                                                <input type="text" class="form-control" id="numero_expediente" name="numero_expediente" maxlength="30" pattern="\d*">
+                                                <div class="invalid-feedback">
+                                                    El número de expediente debe contener solo números (máximo 30 dígitos).
+                                                </div>
+                                                <div class="form-text-help">
+                                                    Campo opcional, solo números (máximo 30 caracteres)
+                                                </div>
+                                            </div>
+
                                             <div id="documentos-container">
                                                 <!-- Los documentos se agregarán aquí dinámicamente -->
                                             </div>

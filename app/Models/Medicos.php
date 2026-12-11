@@ -21,7 +21,8 @@ class Medicos
         $sql = "SELECT M.id_medico, CONCAT_WS('_', M.nombres, M.apellidos) AS nombres_apellidos, M.numero_colegio, MD.estado, M.cedula  
                 FROM medicos M
                 INNER JOIN medicos_detalles AS MD ON MD.id_medico = M.id_medico
-                WHERE MD.estado != 0;";
+                WHERE MD.estado IN (1, 2, 3, 4, 5)
+                ORDER BY M.apellidos, M.nombres, M.id_medico;";
         $parametros = [];
         $result = $this->conn->consultar($sql, $parametros);
         return $result;
@@ -30,9 +31,9 @@ class Medicos
     public function store(array $data)
     {
         try {
-            $sql = "INSERT INTO medicos(cedula, impre, rif, correo, nacionalidad, nombres, apellidos, telefono_inicio, telefono_restante, id_parroquia, direccion, numero_colegio, nombre_foto, id_grado_academico, id_creador)
-                    VALUES (:cedula, :impre, :rif, :correo, :nacionalidad, :nombres, :apellidos, :telefono_inicio, :telefono_restante, :id_parroquia, :direccion, :numero_colegio, :nombre_foto, :id_grado_academico, :id_creador)";
-            $parametros = [':cedula' => $data['cedula'], ':impre' => $data['impre'], ':rif' => $data['rif'], ':correo' => $data['correo'], ':nacionalidad' => $data['nacionalidad'], ':nombres' => $data['nombres'], ':apellidos' => $data['apellidos'], ':telefono_inicio' => $data['telefono_inicio'], ':telefono_restante' => $data['telefono_restante'], ':id_parroquia' => $data['id_parroquia'], ':direccion' => $data['direccion'], ':numero_colegio' => $data['numero_colegio'], ':nombre_foto' => $data['nombre_foto'], ':id_grado_academico' => $data['id_grado_academico'], ':id_creador' => $_SESSION['id_usuario']];
+            $sql = "INSERT INTO medicos(cedula, impre, rif, correo, nacionalidad, nombres, apellidos, telefono_inicio, telefono_restante, id_parroquia, direccion, numero_colegio, numero_mic, numero_mcm, nombre_foto, id_grado_academico)
+                    VALUES (:cedula, :impre, :rif, :correo, :nacionalidad, :nombres, :apellidos, :telefono_inicio, :telefono_restante, :id_parroquia, :direccion, :numero_colegio, :numero_mic, :numero_mcm, :nombre_foto, :id_grado_academico)";
+            $parametros = [':cedula' => $data['cedula'], ':impre' => $data['impre'], ':rif' => $data['rif'], ':correo' => $data['correo'], ':nacionalidad' => $data['nacionalidad'], ':nombres' => $data['nombres'], ':apellidos' => $data['apellidos'], ':telefono_inicio' => $data['telefono_inicio'], ':telefono_restante' => $data['telefono_restante'], ':id_parroquia' => $data['id_parroquia'], ':direccion' => $data['direccion'], ':numero_colegio' => $data['numero_colegio'], ':numero_mic' => $data['numero_mic'], ':numero_mcm' => $data['numero_mcm'], ':nombre_foto' => $data['nombre_foto'], ':id_grado_academico' => $data['id_grado_academico']];
             $result = $this->conn->ejecutar($sql, $parametros);
             return ['error' => 0, 'id_medico' => $result];
         } catch (Exception $e) {
@@ -43,9 +44,9 @@ class Medicos
     public function update(array $data)
     {
         try {
-            $sql = "UPDATE medicos SET cedula = :cedula, impre = :impre, rif = :rif, correo = :correo, nacionalidad = :nacionalidad, nombres = :nombres, apellidos = :apellidos, telefono_inicio = :telefono_inicio, telefono_restante = :telefono_restante, id_parroquia = :id_parroquia, direccion = :direccion, numero_colegio = :numero_colegio, nombre_foto = :nombre_foto, id_grado_academico = :id_grado_academico, id_creador = :id_creador
+            $sql = "UPDATE medicos SET cedula = :cedula, impre = :impre, rif = :rif, correo = :correo, nacionalidad = :nacionalidad, nombres = :nombres, apellidos = :apellidos, telefono_inicio = :telefono_inicio, telefono_restante = :telefono_restante, id_parroquia = :id_parroquia, direccion = :direccion, numero_colegio = :numero_colegio, numero_mic = :numero_mic, numero_mcm = :numero_mcm, nombre_foto = :nombre_foto, id_grado_academico = :id_grado_academico
                     WHERE id_medico = :id_medico;";
-            $parametros = [':cedula' => $data['cedula'], ':impre' => $data['impre'], ':rif' => $data['rif'], ':correo' => $data['correo'], ':nacionalidad' => $data['nacionalidad'], ':nombres' => $data['nombres'], ':apellidos' => $data['apellidos'], ':telefono_inicio' => $data['telefono_inicio'], ':telefono_restante' => $data['telefono_restante'], ':id_parroquia' => $data['id_parroquia'], ':direccion' => $data['direccion'], ':numero_colegio' => $data['numero_colegio'], ':nombre_foto' => $data['nombre_foto'], ':id_grado_academico' => $data['id_grado_academico'], ':id_creador' => $_SESSION['id_usuario'], ':id_medico' => $data['id_medico']];
+            $parametros = [':cedula' => $data['cedula'], ':impre' => $data['impre'], ':rif' => $data['rif'], ':correo' => $data['correo'], ':nacionalidad' => $data['nacionalidad'], ':nombres' => $data['nombres'], ':apellidos' => $data['apellidos'], ':telefono_inicio' => $data['telefono_inicio'], ':telefono_restante' => $data['telefono_restante'], ':id_parroquia' => $data['id_parroquia'], ':direccion' => $data['direccion'], ':numero_colegio' => $data['numero_colegio'], ':numero_mic' => $data['numero_mic'], ':numero_mcm' => $data['numero_mcm'], ':nombre_foto' => $data['nombre_foto'], ':id_grado_academico' => $data['id_grado_academico'], ':id_medico' => $data['id_medico']];
             $result = $this->conn->ejecutar($sql, $parametros);
             return ['error' => 0, 'id_medico' => $result];
         } catch (Exception $e) {
@@ -55,12 +56,21 @@ class Medicos
 
     public function show(int $id_medico)
     {
-        $sql = "SELECT  m.*, CONCAT(m.telefono_inicio, m.telefono_restante) AS 'telefono', CONCAT_WS('_', m.nombres, m.apellidos, m.cedula) AS directorio, mn.id_municipio, mn.id_municipio, m.id_parroquia, md.*
+        $sql = "SELECT  m.*, CONCAT(m.telefono_inicio, m.telefono_restante) AS 'telefono', CONCAT_WS('_', m.nombres, m.apellidos, m.cedula) AS directorio, mn.id_municipio, mn.id_municipio, m.id_parroquia, md.* 
                 FROM medicos m
                 INNER JOIN medicos_detalles AS md ON md.id_medico = m.id_medico
                 INNER JOIN parroquias AS p ON p.id_parroquia = m.id_parroquia
                 INNER JOIN municipios AS mn ON mn.id_municipio = p.id_municipio
                 WHERE m.id_medico = :id_medico";
+        $parametros = [':id_medico' => $id_medico];
+        $result = $this->conn->consultar($sql, $parametros);
+        return $result;
+    }
+
+    public function show_medico(int $id_medico){
+        $sql = "SELECT *
+                FROM medicos
+                WHERE id_medico = :id_medico";
         $parametros = [':id_medico' => $id_medico];
         $result = $this->conn->consultar($sql, $parametros);
         return $result;

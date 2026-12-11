@@ -20,7 +20,7 @@ function cargar_tabla(datos) {
                     previous: "Anterior",
                 },
             },
-            order: []
+            order: [[0, 'asc']],
         });
         $(table.table().body()).addClass("align-middle");
         // $(table.table().node()).addClass("table-striped");

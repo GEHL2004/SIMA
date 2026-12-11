@@ -135,8 +135,6 @@
 
 <?php include_once "./public/views/layouts/footer.php"; ?>
 
-<script src="<?php echo $_ENV['APP_URL'] . $_ENV['BASE_PATH'] . $_ENV['APP_PUBLIC']; ?>/assets/js/AyudaVentanas/mantenimientos/servicios_base_de_datos/index.js"></script>
-
 <script>
   function respaldar() {
     fetch('/SIMA/serviciosBD-backup', {

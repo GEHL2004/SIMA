@@ -37,12 +37,8 @@
                             <h1 class="h3 mb-1"><?php echo htmlspecialchars($medico['nombres'] . ' ' . $medico['apellidos']); ?></h1>
                             <p class="mb-1">
                                 <strong>Cédula:</strong> <?php echo htmlspecialchars($medico['cedula']); ?>
-                                <?php if (!empty($medico['rif'])): ?>
-                                    | <strong>RIF:</strong> <?php echo htmlspecialchars($medico['rif']); ?>
-                                <?php endif; ?>
-                                <?php if (!empty($medico['impre'])): ?>
-                                    | <strong>IMPRE:</strong> <?php echo htmlspecialchars($medico['impre']); ?>
-                                <?php endif; ?>
+                                | <strong>RIF:</strong> <?php echo !empty($medico['rif']) ? htmlspecialchars($medico['rif']) : '- NO INGRESADO -'; ?>
+                                | <strong>IMPRE:</strong> <?php echo !empty($medico['impre']) ? htmlspecialchars($medico['impre']) : '- NO INGRESADO -'; ?>
                             </p>
                             <p class="mb-0">
                                 <strong>Estado:</strong>
@@ -131,18 +127,14 @@
                                             <th>Cédula:</th>
                                             <td class="td-datatable"><?php echo htmlspecialchars($medico['cedula']); ?></td>
                                         </tr>
-                                        <?php if (!empty($medico['rif'])): ?>
-                                            <tr>
-                                                <th>RIF:</th>
-                                                <td class="td-datatable"><?php echo htmlspecialchars($medico['rif']); ?></td>
-                                            </tr>
-                                        <?php endif; ?>
-                                        <?php if (!empty($medico['impre'])): ?>
-                                            <tr>
-                                                <th>IMPRE:</th>
-                                                <td class="td-datatable"><?php echo htmlspecialchars($medico['impre']); ?></td>
-                                            </tr>
-                                        <?php endif; ?>
+                                        <tr>
+                                            <th>RIF:</th>
+                                            <td class="td-datatable"><?php echo !empty($medico['rif']) ? htmlspecialchars($medico['rif']) : '- NO INGRESADO -'; ?></td>
+                                        </tr>
+                                        <tr>
+                                            <th>IMPRE:</th>
+                                            <td class="td-datatable"><?php echo !empty($medico['impre']) ? htmlspecialchars($medico['impre']) : '- NO INGRESADO -'; ?></td>
+                                        </tr>
                                         <tr>
                                             <th>Nacionalidad:</th>
                                             <td class="td-datatable"><?php echo htmlspecialchars($medico['nacionalidad']); ?></td>
@@ -170,16 +162,18 @@
                                             <th width="auto">Teléfono:</th>
                                             <td class="td-datatable"><?php echo htmlspecialchars($medico['telefono']); ?></td>
                                         </tr>
-                                        <?php if (!empty($medico['correo'])): ?>
-                                            <tr>
-                                                <th>Correo Electrónico:</th>
-                                                <td class="td-datatable">
+                                        <tr>
+                                            <th>Correo Electrónico:</th>
+                                            <td class="td-datatable">
+                                                <?php if (!empty($medico['correo'])): ?>
                                                     <a href="mailto:<?php echo htmlspecialchars($medico['correo']); ?>?subject=Colegio de Medicos del Estado Aragua&body=Hola,%20este%20es%20el%20cuerpo%20del%20mensaje">
                                                         <?php echo htmlspecialchars($medico['correo']); ?>
                                                     </a>
-                                                </td>
-                                            </tr>
-                                        <?php endif; ?>
+                                                <?php else: ?>
+                                                    - NO INGRESADO -
+                                                <?php endif; ?>
+                                            </td>
+                                        </tr>
                                         <tr>
                                             <th>Municipio:</th>
                                             <td class="td-datatable">
@@ -240,6 +234,14 @@
                                         <tr>
                                             <th width="35%">Número de Colegio:</th>
                                             <td class="td-datatable"><?php echo htmlspecialchars($medico['numero_colegio']); ?></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Número de MIC:</th>
+                                            <td class="td-datatable"><?php echo !empty($medico['numero_mic']) ? htmlspecialchars($medico['numero_mic']) : '- NO INGRESADO -'; ?></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Número de MCM:</th>
+                                            <td class="td-datatable"><?php echo !empty($medico['numero_mcm']) ? htmlspecialchars($medico['numero_mcm']) : '- NO INGRESADO -'; ?></td>
                                         </tr>
                                         <tr>
                                             <th>Matrícula del Ministerio:</th>
@@ -446,6 +448,12 @@
 
                         <!-- Pestaña 5: Documentos -->
                         <div class="tab-pane fade" id="documentos" role="tabpanel">
+                            <table class="table table-borderless w-auto mb-3">
+                                <tr>
+                                    <th width="auto">Número de Expediente:</th>
+                                    <td class="td-datatable"><?php echo !empty($medico['numero_expediente']) ? htmlspecialchars($medico['numero_expediente']) : '- NO INGRESADO -'; ?></td>
+                                </tr>
+                            </table>
                             <?php if (!empty($documentos_medico)): ?>
                                 <div class="table-responsive">
                                     <table class="table table-hover">
@@ -565,7 +573,7 @@
                         <div class="col">
                             <small>
                                 <i class="fas fa-calendar me-1"></i>
-                                Última actualización: <?php echo date('d/m/Y H:i', strtotime($medico['creado_el'])); ?>
+                                Última actualización: <?php echo date('d/m/Y H:i', strtotime($medico['actualizado_el'])); ?>
                             </small>
                         </div>
                         <div class="col-auto">
