@@ -40,11 +40,6 @@
             <span class="item-name">Inicio</span>
           </a>
         </li>
-
-
-
-
-
         <?php if (isset($_SESSION["nivel_acceso"])) { ?>
           <li class="nav-item">
             <a class="nav-link" data-bs-toggle="collapse" href="#catalogos" role="button" aria-expanded="false" aria-controls="catalogos">
@@ -199,6 +194,21 @@
                   </a>
                 </li>
               <?php } ?>
+              <?php //if (PermisosHelper::tienePermiso(PermisosHelper::MODULO_RECONOCIMIENTOS, PermisosHelper::VER)) { ?>
+                <li class="nav-item">
+                  <a class="nav-link " href="/SIMA/#">
+                    <i class="icon">
+                      <svg class="icon-10" xmlns="http://www.w3.org/2000/svg" width="10" viewBox="0 0 24 24" fill="currentColor">
+                        <g>
+                          <circle cx="12" cy="12" r="8" fill="currentColor"></circle>
+                        </g>
+                      </svg>
+                    </i>
+                    <i class="sidenav-mini-icon">E</i>
+                    <span class="item-name">Expedientes</span>
+                  </a>
+                </li>
+              <?php //} ?>
             </ul>
           </li>
         <?php } ?>
@@ -216,7 +226,7 @@
             </a>
             <ul class="sub-nav collapse" id="finanzas" data-bs-parent="#sidebar-menu">
               <li class="nav-item">
-                <a class="nav-link " href="#">
+                <a class="nav-link " href="/SIMA/#">
                   <i class="icon">
                     <svg class="icon-10" xmlns="http://www.w3.org/2000/svg" width="10" viewBox="0 0 24 24" fill="currentColor">
                       <g>
@@ -229,7 +239,7 @@
                 </a>
               </li>
               <li class="nav-item">
-                <a class="nav-link " href="#">
+                <a class="nav-link " href="/SIMA/#">
                   <i class="icon">
                     <svg class="icon-10" xmlns="http://www.w3.org/2000/svg" width="10" viewBox="0 0 24 24" fill="currentColor">
                       <g>
@@ -242,7 +252,7 @@
                 </a>
               </li>
               <li class="nav-item">
-                <a class="nav-link " href="#">
+                <a class="nav-link " href="/SIMA/#">
                   <i class="icon">
                     <svg class="icon-10" xmlns="http://www.w3.org/2000/svg" width="10" viewBox="0 0 24 24" fill="currentColor">
                       <g>
@@ -255,7 +265,7 @@
                 </a>
               </li>
               <li class="nav-item">
-                <a class="nav-link " href="#">
+                <a class="nav-link " href="/SIMA/#">
                   <i class="icon">
                     <svg class="icon-10" xmlns="http://www.w3.org/2000/svg" width="10" viewBox="0 0 24 24" fill="currentColor">
                       <g>

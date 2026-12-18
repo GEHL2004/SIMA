@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\config\Conexion;
 use Exception;
-use PDOException;
 
 class MedicosDetalles
 {
@@ -63,6 +62,19 @@ class MedicosDetalles
             return ['error' => 0, 'result' => $result];
         } catch (Exception $e) {
             die('Error al cambiar el estado del medico (Modelo): ' . $e->getMessage());
+        }
+    }
+
+    public function changeStatusRecord(int $id_medico, int $estado_expediente)
+    {
+        try {
+            $sql = "UPDATE medicos_detalles SET estado_expediente = :estado_expediente
+                    WHERE id_medico = :id_medico;";
+            $parametros = [':estado_expediente' => $estado_expediente, ':id_medico' => $id_medico];
+            $result = $this->conn->ejecutar($sql, $parametros);
+            return ['error' => 0, 'result' => $result];
+        } catch (Exception $e) {
+            die('Error al cambiar el estado del expediente medico (Modelo): ' . $e->getMessage());
         }
     }
 

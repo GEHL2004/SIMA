@@ -38,6 +38,7 @@ class PermisosHelper
     const MODULO_CARGA_MASIVA = 'carga_masiva';
     const MODULO_CARGA_MASIVA_A_DOS = 'carga_masiva_a_dos';
     const MODULO_RECONOCIMIENTOS = 'reconocimientos';
+    const MODULO_EXPEDIENTES = 'expedientes';
     const MODULO_REPORTES = 'reportes';
     const MODULO_MANTENIMIENTOS = 'mantenimientos';
     const MODULO_AUDITORIAS = 'auditorias';
@@ -105,6 +106,12 @@ class PermisosHelper
                 self::ELIMINAR => true,
             ],
             self::MODULO_RECONOCIMIENTOS => [
+                self::VER => true,
+                self::REGISTRAR => true,
+                self::ACTUALIZAR => true,
+                self::ELIMINAR => true,
+            ],
+            self::MODULO_EXPEDIENTES => [
                 self::VER => true,
                 self::REGISTRAR => true,
                 self::ACTUALIZAR => true,
@@ -196,6 +203,12 @@ class PermisosHelper
                 self::ACTUALIZAR => true,
                 self::ELIMINAR => false,
             ],
+            self::MODULO_EXPEDIENTES => [
+                self::VER => true,
+                self::REGISTRAR => true,
+                self::ACTUALIZAR => true,
+                self::ELIMINAR => false,
+            ],
             self::MODULO_REPORTES => [
                 self::VER => true,
             ],
@@ -282,6 +295,12 @@ class PermisosHelper
                 self::ACTUALIZAR => true,
                 self::ELIMINAR => false,
             ],
+            self::MODULO_EXPEDIENTES => [
+                self::VER => true,
+                self::REGISTRAR => true,
+                self::ACTUALIZAR => true,
+                self::ELIMINAR => false,
+            ],
             self::MODULO_REPORTES => [
                 self::VER => true,
             ],
@@ -363,6 +382,12 @@ class PermisosHelper
                 self::ELIMINAR => false,
             ],
             self::MODULO_RECONOCIMIENTOS => [
+                self::VER => true,
+                self::REGISTRAR => true,
+                self::ACTUALIZAR => false,
+                self::ELIMINAR => false,
+            ],
+            self::MODULO_EXPEDIENTES => [
                 self::VER => true,
                 self::REGISTRAR => true,
                 self::ACTUALIZAR => false,
